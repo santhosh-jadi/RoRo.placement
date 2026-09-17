@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DSA Placement Mastery | 140 Master Coding Interview Questions & Live Code Console</title>
+  <meta name="description" content="Professional, interactive placement preparation platform featuring 140 curated DSA questions with step-by-step visualizer, video walkthroughs, and in-browser code runner console.">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- SVG Gradients Definition -->
+  <svg width="0" height="0" style="position: absolute;">
+    <defs>
+      <linearGradient id="progressGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#6366f1" />
+        <stop offset="50%" stop-color="#8b5cf6" />
+        <stop offset="100%" stop-color="#06b6d4" />
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <!-- Navigation Bar -->
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a href="#" class="brand">
+        <div class="brand-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="16 18 22 12 16 6"></polyline>
+            <polyline points="8 6 2 12 8 18"></polyline>
+          </svg>
+        </div>
+        <div class="brand-text-wrap">
+          <div class="brand-title">
+            <span>DSA Placement Sheet</span>
+            <span class="brand-pro-badge">140 MASTER BANK</span>
+          </div>
+          <div class="brand-subtitle">Interview Practice & Code Sandbox</div>
+        </div>
+      </a>
+
+      <div class="nav-actions">
+        <a href="patterns.html" class="btn btn-outline nav-btn" title="12+8 Master DSA Patterns" style="text-decoration: none; border-color: rgba(236, 72, 153, 0.4); color: #f472b6;">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          </svg>
+          <span>DSA Patterns</span>
+        </a>
+
+        <a href="prepare.html" class="btn btn-outline nav-btn" title="Master DSA Study Guide & Exam Prep" style="text-decoration: none; border-color: rgba(99, 102, 241, 0.4); color: #a5b4fc;">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+          </svg>
+          <span>Prepare Guide</span>
+        </a>
+
+        <button id="openTheoryBtn" class="btn btn-outline nav-btn" title="15 Must-Know Placement Theory Questions" style="border-color: rgba(234, 179, 8, 0.4); color: #facc15;">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path>
+          </svg>
+          <span>Must-Know Theory</span>
+        </button>
+
+        <button id="openCheatsheetBtn" class="btn btn-outline nav-btn" title="Interview Cheat Sheet">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          </svg>
+          <span>Cheat Sheet</span>
+        </button>
+
+        <button id="randomProblemBtn" class="btn btn-primary nav-btn" title="Pick Random Question">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+            <circle cx="15.5" cy="15.5" r="1.5"></circle>
+            <circle cx="15.5" cy="8.5" r="1.5"></circle>
+            <circle cx="8.5" cy="15.5" r="1.5"></circle>
+          </svg>
+          <span>Pick Random</span>
+        </button>
+
+        <button id="themeToggleBtn" class="btn btn-icon" title="Toggle Theme" aria-label="Toggle Theme">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+        </button>
+
+        <button id="exportBtn" class="btn btn-icon" title="Export Progress (JSON)" aria-label="Export Progress">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+        </button>
+
+        <button id="resetBtn" class="btn btn-icon" title="Reset Progress" aria-label="Reset Progress">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="1 4 1 10 7 10"></polyline>
+            <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero & Dashboard Section -->
+    <section class="hero-section">
+      <div class="hero-grid">
+        <div class="hero-content">
+          <div class="checklist-badge-banner">
+            <span class="pulse-indicator"></span>
+            <span>140 Curated Placement Interview Questions &bull; 15 Must-Know Theory &bull; In-Browser Live Sandbox</span>
+          </div>
+          <h1 class="hero-title">
+            Crack Technical Interviews <br>
+            <span class="hero-gradient-text">With Confidence & Code Mastery</span>
+          </h1>
+          <p class="hero-description">
+            Complete high-yield 140 question master bank curated from top tech campus & off-campus hiring bars (Google, Amazon, Microsoft, Meta). Master brute force to optimal solutions, interactive algorithmic visualizer, and in-browser test evaluation.
+          </p>
+          <div class="hero-topic-pills">
+            <span class="hero-topic-tag"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg> 20 Arrays & Strings</span>
+            <span class="hero-topic-tag"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg> 12 Lists</span>
+            <span class="hero-topic-tag"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 2 10 5-10 5L2 7l10-5Z"></path><path d="m2 17 10 5 10-5"></path><path d="m2 12 10 5 10-5"></path></svg> 13 Stacks</span>
+            <span class="hero-topic-tag"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="9" x2="20" y2="9"></line><line x1="4" y1="15" x2="20" y2="15"></line><line x1="10" y1="3" x2="8" y2="21"></line><line x1="16" y1="3" x2="14" y2="21"></line></svg> 9 Hashing</span>
+            <span class="hero-topic-tag"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg> 13 Search & Sort</span>
+            <span class="hero-topic-tag"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg> 17 Trees & BST</span>
+            <span class="hero-topic-tag"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg> 7 Heaps</span>
+            <span class="hero-topic-tag"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg> 16 Graphs</span>
+            <span class="hero-topic-tag"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><polyline points="3 3 3 8 8 8"></polyline></svg> 10 Recursion</span>
+            <span class="hero-topic-tag"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg> 8 Greedy</span>
+            <span class="hero-topic-tag"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg> 15 DP</span>
+          </div>
+        </div>
+
+        <!-- Overall Progress Ring & Stats (HUD Cockpit) -->
+        <div class="progress-card">
+          <div class="hud-header">
+            <span class="hud-label">
+              <svg class="hud-target-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <circle cx="12" cy="12" r="6"></circle>
+                <circle cx="12" cy="12" r="2"></circle>
+              </svg>
+              PREPARATION PROGRESS
+            </span>
+            <div id="totalSolvedCount" class="total-solved-badge">0/140 Completed</div>
+          </div>
+
+          <div class="hud-body">
+            <div class="progress-ring-container">
+              <svg class="progress-ring" viewBox="0 0 96 96">
+                <circle class="progress-ring-bg" cx="48" cy="48" r="40"></circle>
+                <circle id="overallProgressCircle" class="progress-ring-circle" cx="48" cy="48" r="40"></circle>
+              </svg>
+              <div class="progress-ring-text">
+                <span id="overallProgressPercent" class="progress-percent">0%</span>
+                <span class="progress-label">COMPLETED</span>
+              </div>
+            </div>
+
+            <div class="progress-stats">
+              <div class="progress-stat-row stat-row-easy">
+                <div class="stat-info-wrap">
+                  <div class="stat-info">
+                    <span class="stat-dot easy-dot"></span>
+                    <span class="stat-name">Easy</span>
+                  </div>
+                  <span id="easySolvedCount" class="stat-count">0/44</span>
+                </div>
+                <div class="stat-progress-bar">
+                  <div id="easyProgressBar" class="stat-progress-fill easy-fill" style="width: 0%;"></div>
+                </div>
+              </div>
+              <div class="progress-stat-row stat-row-med">
+                <div class="stat-info-wrap">
+                  <div class="stat-info">
+                    <span class="stat-dot med-dot"></span>
+                    <span class="stat-name">Medium</span>
+                  </div>
+                  <span id="medSolvedCount" class="stat-count">0/85</span>
+                </div>
+                <div class="stat-progress-bar">
+                  <div id="medProgressBar" class="stat-progress-fill med-fill" style="width: 0%;"></div>
+                </div>
+              </div>
+              <div class="progress-stat-row stat-row-hard">
+                <div class="stat-info-wrap">
+                  <div class="stat-info">
+                    <span class="stat-dot hard-dot"></span>
+                    <span class="stat-name">Hard</span>
+                  </div>
+                  <span id="hardSolvedCount" class="stat-count">0/11</span>
+                </div>
+                <div class="stat-progress-bar">
+                  <div id="hardProgressBar" class="stat-progress-fill hard-fill" style="width: 0%;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Recommended Roadmap Order -->
+    <section class="roadmap-section">
+      <div class="section-title-wrap">
+        <div class="section-title-left">
+          <h2 class="section-title">
+            <svg class="trophy-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+              <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+              <path d="M4 22h16"></path>
+              <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
+              <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
+              <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+            </svg>
+            Recommended Practice Order
+          </h2>
+          <p class="section-subtitle">Follow this sequence for structured learning and maximum results.</p>
+        </div>
+        <a href="#categoryTabs" id="filterTopicsLink" class="section-link">Click any step to filter topics &rarr;</a>
+      </div>
+
+      <div class="roadmap-wrapper">
+        <div id="roadmapCarousel" class="roadmap-carousel">
+          <!-- Rendered dynamically by app.js -->
+        </div>
+        <div class="keep-coding-badge" aria-label="Keep Coding">
+          <span class="keep-coding-text">Keep<br>Coding</span>
+          <svg class="keep-coding-rocket" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"></path>
+            <path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"></path>
+            <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"></path>
+            <path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"></path>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Filter & View Controls -->
+    <section class="controls-bar">
+      <!-- Search & Layout toggles -->
+      <div class="search-and-views">
+        <div class="search-box">
+          <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="text" id="searchInput" class="search-input" placeholder="Search by title, pattern (Two Pointers, DFS...), or company (Amazon, Google...)" autocomplete="off">
+          <div class="search-shortcut-kbd">
+            <kbd>/</kbd>
+          </div>
+          <button id="searchClearBtn" class="search-clear-btn" title="Clear search">✕</button>
+        </div>
+
+        <div class="view-toggles">
+          <div class="segmented-control">
+            <button class="segmented-btn active" data-view-mode="grid" title="Cards Grid View">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="7" height="7"></rect>
+                <rect x="14" y="3" width="7" height="7"></rect>
+                <rect x="14" y="14" width="7" height="7"></rect>
+                <rect x="3" y="14" width="7" height="7"></rect>
+              </svg>
+              <span>Grid</span>
+            </button>
+            <button class="segmented-btn" data-view-mode="table" title="Checklist Table View">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="8" y1="6" x2="21" y2="6"></line>
+                <line x1="8" y1="12" x2="21" y2="12"></line>
+                <line x1="8" y1="18" x2="21" y2="18"></line>
+                <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                <line x1="3" y1="18" x2="3.01" y2="18"></line>
+              </svg>
+              <span>Table</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Category Filter Tabs -->
+      <div id="categoryTabs" class="category-tabs">
+        <!-- Rendered dynamically by app.js -->
+      </div>
+
+      <!-- Difficulty & Status Filter Pills -->
+      <div class="filter-pills-row">
+        <div class="filter-group-wrap">
+          <span class="filter-group-label">Difficulty:</span>
+          <div class="segmented-control">
+            <button class="segmented-btn active" data-filter-diff="all">All</button>
+            <button class="segmented-btn" data-filter-diff="Easy">Easy</button>
+            <button class="segmented-btn" data-filter-diff="Medium">Medium</button>
+            <button class="segmented-btn" data-filter-diff="Hard">Hard</button>
+          </div>
+        </div>
+
+        <div class="filter-group-wrap">
+          <span class="filter-group-label">Status:</span>
+          <div class="segmented-control">
+            <button class="segmented-btn active" data-filter-status="all">All</button>
+            <button class="segmented-btn" data-filter-status="solved">Solved</button>
+            <button class="segmented-btn" data-filter-status="unsolved">Unsolved</button>
+            <button class="segmented-btn" data-filter-status="starred">Starred ⭐</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Problems Cards Grid View -->
+    <div id="problemsGrid" class="problems-grid">
+      <!-- Rendered dynamically by app.js -->
+    </div>
+
+    <!-- Problems Table View -->
+    <div id="problemsTableContainer" class="problems-table-container">
+      <table class="problems-table">
+        <thead>
+          <tr>
+            <th>Status</th>
+            <th>Star</th>
+            <th>Question</th>
+            <th>Difficulty</th>
+            <th>Topic</th>
+            <th>Companies</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="problemsTableBody">
+          <!-- Rendered dynamically by app.js -->
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <!-- Problem Deep-Dive Dialog Modal -->
+  <dialog id="problemModal" class="problem-modal">
+    <div class="modal-layout">
+      <!-- Modal Header -->
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <h2 id="modalTitle">Problem Title</h2>
+          <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+            <span id="modalDifficultyBadge" class="badge">Easy</span>
+            <span id="modalSectionBadge" class="badge badge-section">Section</span>
+            <div id="modalCompanies" class="company-pills"></div>
+          </div>
+        </div>
+
+        <div class="modal-header-actions">
+          <label class="modal-header-solve-toggle" title="Mark this problem as Solved">
+            <input type="checkbox" id="modalSolveCheckbox" class="custom-checkbox" />
+            <span class="solve-toggle-text">Solved</span>
+          </label>
+          <button id="modalStarBtn" class="star-btn modal-header-star-btn" title="Star for review">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+            </svg>
+          </button>
+          <a id="modalLeetcodeLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-secondary modal-platform-link" style="font-size: 0.8rem;">
+            <span>LeetCode</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <line x1="10" y1="14" x2="21" y2="3"></line>
+            </svg>
+          </a>
+          <button id="modalCloseBtn" class="modal-close-btn" aria-label="Close modal">✕</button>
+        </div>
+      </div>
+
+      <!-- Modal Split Workspace (Left: Problem Context & Editorial, Right: Code Playground & Console) -->
+      <div class="modal-split-container">
+        <!-- Left Pane: Problem Description, Editorial, Visualizer, Video, Solutions, Notes -->
+        <div class="modal-split-left">
+          <div class="modal-left-tabs">
+            <button class="modal-tab-btn active" data-tab="tabOverview">📋 Description</button>
+            <button class="modal-tab-btn" data-tab="tabBruteForce">💡 Brute Force</button>
+            <button class="modal-tab-btn" data-tab="tabOptimized">🚀 Optimized</button>
+            <button class="modal-tab-btn" data-tab="tabCode">📖 Solutions</button>
+            <button class="modal-tab-btn" data-tab="tabVisualizer">🎬 Visualizer</button>
+            <button class="modal-tab-btn" data-tab="tabVideo">📺 Video</button>
+            <button class="modal-tab-btn" data-tab="tabNotes">📝 Notes</button>
+          </div>
+
+          <div class="modal-left-body">
+            <!-- Tab 1: Overview & Problem -->
+            <div id="tabOverview" class="tab-pane active">
+              <div class="prose-section">
+                <div class="prose-heading">Problem Description</div>
+                <p id="modalDescription" class="prose-text"></p>
+              </div>
+              <div class="prose-section">
+                <div class="prose-heading">Input / Output Examples</div>
+                <div id="modalExamples"></div>
+              </div>
+              <div class="prose-section">
+                <div class="prose-heading">Constraints & Complexity Requirements</div>
+                <div id="modalConstraints" class="constraints-box"></div>
+              </div>
+            </div>
+
+            <!-- Tab 2: Brute Force -->
+            <div id="tabBruteForce" class="tab-pane">
+              <div class="prose-section">
+                <div class="prose-heading">💡 Brute Force Intuition</div>
+                <p id="modalBruteIntuition" class="prose-text" style="font-style: italic; margin-bottom: 0.75rem;"></p>
+                <p id="modalBruteExplanation" class="prose-text"></p>
+              </div>
+              <div class="complexity-grid">
+                <div class="complexity-card">
+                  <div class="complexity-card-title">Time Complexity</div>
+                  <div id="modalBruteTime" class="complexity-card-val">O(N²)</div>
+                </div>
+                <div class="complexity-card">
+                  <div class="complexity-card-title">Space Complexity</div>
+                  <div id="modalBruteSpace" class="complexity-card-val">O(1)</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab 3: Optimized -->
+            <div id="tabOptimized" class="tab-pane">
+              <div class="prose-section">
+                <div class="prose-heading">🚀 Optimal Algorithm & Intuition</div>
+                <p id="modalOptIntuition" class="prose-text" style="font-weight: 500; color: #a5b4fc; margin-bottom: 0.75rem;"></p>
+                <p id="modalOptExplanation" class="prose-text"></p>
+              </div>
+              <div class="complexity-grid">
+                <div class="complexity-card">
+                  <div class="complexity-card-title">Optimized Time Complexity</div>
+                  <div id="modalOptTime" class="complexity-card-val" style="color: var(--diff-easy);">O(N)</div>
+                </div>
+                <div class="complexity-card">
+                  <div class="complexity-card-title">Optimized Space Complexity</div>
+                  <div id="modalOptSpace" class="complexity-card-val" style="color: var(--diff-easy);">O(1)</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab 4: Code / Solutions -->
+            <div id="tabCode" class="tab-pane">
+              <div class="code-container">
+                <div class="code-header">
+                  <div class="lang-selector-tabs">
+                    <button class="lang-btn active" data-lang="cpp">C++</button>
+                    <button class="lang-btn" data-lang="java">Java</button>
+                    <button class="lang-btn" data-lang="python">Python</button>
+                    <button class="lang-btn" data-lang="javascript">JavaScript</button>
+                  </div>
+                  <button id="copyCodeBtn" class="copy-code-btn">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                    </svg>
+                    <span>Copy Code</span>
+                  </button>
+                </div>
+                <pre class="code-block"><code id="modalCodeSnippet"></code></pre>
+              </div>
+            </div>
+
+            <!-- Tab: Live Visualizer -->
+            <div id="tabVisualizer" class="tab-pane">
+              <div id="visualizerContainer" class="visualizer-stage-container"></div>
+            </div>
+
+            <!-- Tab: Video Walkthrough -->
+            <div id="tabVideo" class="tab-pane">
+              <div class="prose-section">
+                <div class="prose-heading">📺 Curated Video Explanation</div>
+                <p class="prose-text" style="margin-bottom: 1rem;">
+                  Step-by-step whiteboard animation and conceptual breakdown from top engineering instructors.
+                </p>
+                <div id="modalVideoContainer" class="video-embed-container">
+                  <iframe id="modalVideoIframe" src="" title="Algorithm Video Walkthrough" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab 5: Notes -->
+            <div id="tabNotes" class="tab-pane">
+              <div class="prose-section">
+                <div class="prose-heading">📝 My Interview Notes & Re-revision Insights</div>
+                <p class="prose-text" style="margin-bottom: 0.75rem;">
+                  Keep your personal takeaways, edge cases you missed, or company-specific hints here. It automatically persists in your browser.
+                </p>
+                <textarea id="modalNotesTextarea" class="notes-textarea" placeholder="Write your interview takeaways, tricky boundary conditions, or time complexity notes..."></textarea>
+                <div id="notesStatusIndicator" class="notes-status-indicator"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Pane: Permanent Code Playground & Live Console -->
+        <div class="modal-split-right">
+          <div class="playground-layout">
+            <!-- Playground Top Toolbar -->
+            <div class="playground-toolbar">
+              <div class="playground-toolbar-left">
+                <span class="lang-pill active">JavaScript (ES6)</span>
+                <span class="playground-hint">⚡ Sandboxed client runtime</span>
+              </div>
+              <div class="playground-toolbar-right">
+                <button id="loadSolutionTemplateBtn" class="btn btn-outline" style="font-size: 0.75rem; padding: 0.25rem 0.6rem;" title="Load working reference solution into playground">
+                  💡 Reference Solution
+                </button>
+                <button id="resetCodeTemplateBtn" class="btn btn-outline" style="font-size: 0.75rem; padding: 0.25rem 0.6rem;">
+                  ↺ Reset
+                </button>
+                <button id="copyPlaygroundBtn" class="btn btn-outline" style="font-size: 0.75rem; padding: 0.25rem 0.6rem;">
+                  📋 Copy
+                </button>
+              </div>
+            </div>
+
+            <!-- Code Editor Container -->
+            <div class="editor-wrapper">
+              <textarea id="codePlaygroundTextarea" class="code-editor-textarea" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
+            </div>
+
+            <!-- Test Cases Panel -->
+            <div class="testcases-panel">
+              <div class="testcases-header">
+                <div class="testcases-tabs" id="testCaseTabs">
+                  <!-- Rendered dynamically: Case 1, Case 2, etc. -->
+                </div>
+                <div class="action-buttons-group">
+                  <button id="btnRunCode" class="btn btn-secondary action-run-btn" title="Run code on sample test cases">
+                    ▶ Run Code
+                  </button>
+                  <button id="btnSubmitCode" class="btn btn-primary action-submit-btn" title="Submit solution to evaluate against all edge cases">
+                    🚀 Submit
+                  </button>
+                </div>
+              </div>
+
+              <!-- Active Test Case Detail -->
+              <div id="testCaseDetail" class="testcase-detail-box">
+                <!-- Rendered dynamically: input and expected -->
+              </div>
+            </div>
+
+            <!-- Console & Output Panel -->
+            <div class="console-panel">
+              <div class="console-tabs">
+                <button class="console-tab-btn active" data-console-tab="consoleResults">📊 Test Results</button>
+                <button class="console-tab-btn" data-console-tab="consoleStdout">📜 Terminal Logs (stdout)</button>
+                <button class="console-tab-btn" data-console-tab="consoleSubmissions">📂 Submissions History (<span id="submissionsCountBadge">0</span>)</button>
+              </div>
+
+              <!-- Console Subpane 1: Test Results -->
+              <div id="consoleResults" class="console-subpane active">
+                <div id="testResultsSummary" class="test-results-placeholder">
+                  Click <strong>▶ Run Code</strong> to test your solution on sample cases, or <strong>🚀 Submit</strong> to verify against all placement test cases.
+                </div>
+              </div>
+
+              <!-- Console Subpane 2: Stdout -->
+              <div id="consoleStdout" class="console-subpane">
+                <div id="stdoutContent" class="stdout-box">
+                  <span style="color: var(--text-muted);">// console.log() output will appear here...</span>
+                </div>
+              </div>
+
+              <!-- Console Subpane 3: Submissions -->
+              <div id="consoleSubmissions" class="console-subpane">
+                <div id="submissionsList" class="submissions-list-container">
+                  <!-- Rendered dynamically from localStorage -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="modal-footer">
+        <div class="modal-footer-hint">
+          <kbd>Esc</kbd> or click outside to dismiss
+        </div>
+        <button id="modalFooterCloseBtn" class="btn btn-secondary modal-footer-close-btn" style="font-size: 0.85rem; padding: 0.4rem 1rem;">
+          Close Modal
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Placement Cheatsheet Dialog Modal -->
+  <dialog id="cheatsheetModal" class="problem-modal" style="max-width: 800px;">
+    <div class="modal-layout" style="height: 80vh;">
+      <div class="modal-header">
+        <h2 style="display: flex; align-items: center; gap: 0.5rem;">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          </svg>
+          Interview Cheatsheet & Patterns
+        </h2>
+        <button id="closeCheatsheetBtn" class="modal-close-btn" aria-label="Close">✕</button>
+      </div>
+      <div id="cheatsheetContent" class="modal-body">
+        <!-- Rendered dynamically by app.js -->
+      </div>
+    </div>
+  </dialog>
+
+  <!-- 15 Must-Know Placement Theory Dialog Modal -->
+  <dialog id="theoryModal" class="problem-modal" style="max-width: 900px;">
+    <div class="modal-layout" style="height: 85vh;">
+      <div class="modal-header">
+        <h2 style="display: flex; align-items: center; gap: 0.5rem; color: #facc15;">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path>
+          </svg>
+          15 Must-Know Placement Theory Questions (★★★)
+        </h2>
+        <button id="closeTheoryBtn" class="modal-close-btn" aria-label="Close">✕</button>
+      </div>
+      <div id="theoryContent" class="modal-body" style="padding: 1.5rem; overflow-y: auto;">
+        <!-- Rendered dynamically by app.js -->
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- Scripts: 11 Topic Datasets + Theory + Core Engine -->
+  <script src="js/data-arrays.js"></script>
+  <script src="js/data-linkedlists.js"></script>
+  <script src="js/data-stacks.js"></script>
+  <script src="js/data-hashing.js"></script>
+  <script src="js/data-searchsort.js"></script>
+  <script src="js/data-trees.js"></script>
+  <script src="js/data-heaps.js"></script>
+  <script src="js/data-graphs.js"></script>
+  <script src="js/data-recursion.js"></script>
+  <script src="js/data-greedy.js"></script>
+  <script src="js/data-dp.js"></script>
+  <script src="js/data-theory.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/visualizer.js"></script>
+  <script src="js/cheatsheet.js"></script>
+  <script src="js/runner.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
