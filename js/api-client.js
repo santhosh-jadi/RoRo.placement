@@ -6,9 +6,18 @@
 (function () {
   const UI_SESSION_KEY = 'roro_ui_user_v2';
 
+  function resolveApiBase() {
+    if (window.RORO_API_BASE) return window.RORO_API_BASE;
+    const { protocol, hostname, port } = window.location;
+    if ((hostname === 'localhost' || hostname === '127.0.0.1') && port && port !== '8080') {
+      return `${protocol}//${hostname}:8080`;
+    }
+    return '';
+  }
+
   class ApiClient {
     constructor() {
-      this.baseUrl = window.RORO_API_BASE || '';
+      this.baseUrl = resolveApiBase();
       this.session = this.loadSession();
       this.hydrateSessionFromCookie();
     }
@@ -117,7 +126,12 @@
       try { data = text ? JSON.parse(text) : null; } catch (e) { data = { message: text }; }
 
       if (!res.ok) {
-        const err = new Error((data && (data.message || data.error)) || `Request failed (${res.status})`);
+        const fallbackMsg = res.status === 404
+          ? 'API endpoint not found (404). Make sure the backend server is running at http://localhost:8080.'
+          : `Request failed (${res.status})`;
+        const rawMsg = data && (data.message || data.error);
+        const msg = (rawMsg && !rawMsg.startsWith('<')) ? rawMsg : fallbackMsg;
+        const err = new Error(msg);
         err.status = res.status;
         err.data = data;
         throw err;
