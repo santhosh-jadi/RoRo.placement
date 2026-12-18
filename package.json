@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "description": "Interactive DSA Problem Practice Sheet for Campus Placement Preparation",
   "scripts": {
+    "build": "node scratch/build-env.js",
     "start": "node server.js"
   },
   "keywords": [

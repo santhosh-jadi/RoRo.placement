@@ -16,7 +16,6 @@ COPY DSA_Problem_Practice_Sheet.pdf /app/web/
 RUN mkdir -p /app/uploads && chown -R roro:roro /app
 USER roro
 
-ENV SERVER_PORT=8080
 ENV APP_STATIC_WEB_DIR=/app/web
 ENV APP_UPLOADS_DIR=/app/uploads
 

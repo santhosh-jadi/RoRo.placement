@@ -6,12 +6,19 @@
 (function () {
   const UI_SESSION_KEY = 'roro_ui_user_v2';
 
+  function isLocalHostname(hostname) {
+    return hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '[::1]' || hostname === '0.0.0.0';
+  }
+
   function resolveApiBase() {
-    if (window.RORO_API_BASE) return window.RORO_API_BASE;
+    const metaBase = document.querySelector('meta[name="roro-api-base"]')?.getAttribute('content') || '';
+    const envBase = (window.__RORO_ENV__ && window.__RORO_ENV__.API_BASE_URL) || '';
+    const configured = (window.RORO_API_BASE || envBase || metaBase).trim().replace(/\/+$/, '');
+    if (configured) return configured;
+
     const { protocol, hostname, port } = window.location;
     if (protocol === 'file:') return 'http://localhost:8080';
-    const isLocalHost = hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '[::1]' || hostname === '0.0.0.0';
-    if (isLocalHost && port !== '8080') {
+    if (isLocalHostname(hostname) && port !== '8080') {
       const targetHost = (hostname === '[::1]' || hostname === '0.0.0.0') ? 'localhost' : hostname;
       return `${protocol}//${targetHost}:8080`;
     }
@@ -117,10 +124,10 @@
         });
       } catch (netErr) {
         const target = this.baseUrl || window.location.origin;
-        throw new Error(`Cannot reach backend server (${target}). Start the server on http://localhost:8080 and try again.`);
+        throw new Error(`Unable to reach backend API (${target}). Please verify the backend service is deployed and running.`);
       }
 
-      if (res.status === 404 && !this.baseUrl && path.startsWith('/api/')) {
+      if (res.status === 404 && !this.baseUrl && path.startsWith('/api/') && isLocalHostname(window.location.hostname)) {
         this.baseUrl = 'http://localhost:8080';
         try {
           res = await fetch(`${this.baseUrl}${path}`, {
@@ -130,7 +137,7 @@
             headers
           });
         } catch (netErr) {
-          throw new Error('Cannot reach backend server at http://localhost:8080. Start the backend server and try again.');
+          throw new Error('Cannot reach local backend server at http://localhost:8080.');
         }
       }
 
@@ -150,7 +157,9 @@
 
       if (!res.ok) {
         const fallbackMsg = res.status === 404
-          ? 'API endpoint not found (404). Make sure the backend server is running at http://localhost:8080.'
+          ? (isLocalHostname(window.location.hostname)
+            ? 'API endpoint not found (404). Make sure the backend server is running at http://localhost:8080.'
+            : 'API endpoint not found (404). Configure RORO_API_BASE with your deployed backend URL or deploy the full-stack backend.')
           : `Request failed (${res.status})`;
         const rawMsg = data && (data.message || data.error);
         const msg = (rawMsg && !rawMsg.startsWith('<')) ? rawMsg : fallbackMsg;
