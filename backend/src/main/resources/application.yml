@@ -94,6 +94,11 @@ app:
       js-image: ${SANDBOX_JS_IMAGE:node:20-alpine}
 
 management:
+  health:
+    redis:
+      enabled: ${REDIS_HEALTH_ENABLED:false}
+    mail:
+      enabled: ${MAIL_HEALTH_ENABLED:false}
   endpoints:
     web:
       exposure:
