@@ -1,0 +1,29 @@
+spring:
+  datasource:
+    url: jdbc:h2:file:./data/roro_local;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;AUTO_SERVER=TRUE
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.H2Dialect
+  flyway:
+    enabled: false
+
+app:
+  static-web-dir: ..
+  uploads-dir: ./uploads
+  seed:
+    enabled: true
+    default-users-enabled: true
+  mail:
+    enabled: false
+    expose-dev-tokens: true
+  execution:
+    engine: auto
+    allow-local-dev-fallback: true
+    timeout-seconds: 5
+    rate-limit-per-minute: 30

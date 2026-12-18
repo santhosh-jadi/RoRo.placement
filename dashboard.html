@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Dashboard & Settings | RoRo Placement Platform</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/platform.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a href="index.html" class="brand">
+        <div class="brand-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+        </div>
+        <div class="brand-text-wrap">
+          <div class="brand-title"><span>DSA Placement Sheet</span><span class="brand-pro-badge">DASHBOARD</span></div>
+          <div class="brand-subtitle">Streaks, Analytics, Mentor Guidance & Profile</div>
+        </div>
+      </a>
+      <div class="nav-actions">
+        <a href="index.html" class="btn btn-outline nav-btn" style="text-decoration:none;">Practice 140 Arena</a>
+        <a href="patterns.html" class="btn btn-outline nav-btn" style="text-decoration:none;">DSA Patterns</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="portal-container" id="dashboardRoot">
+    <div class="portal-card" id="dashboardAuthPrompt" style="display:none; text-align:center; padding:3rem 1.5rem;">
+      <h2>Sign In to View Your Personal Dashboard</h2>
+      <p style="color:var(--text-secondary); margin:0.65rem 0 1.25rem;">Track daily learning streaks, cross-device progress, coding submissions, and mentor guidance.</p>
+      <div style="display:flex; gap:0.75rem; justify-content:center;">
+        <a href="login.html?redirect=dashboard.html" class="btn btn-primary" style="text-decoration:none;">Sign In</a>
+        <a href="signup.html" class="btn btn-outline" style="text-decoration:none;">Create Account</a>
+      </div>
+    </div>
+
+    <div id="dashboardContent" style="display:none;">
+      <div class="portal-card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; padding:1.1rem 1.4rem;">
+        <div>
+          <h2 id="dashWelcomeName" style="margin:0; font-size:1.3rem;">Welcome back!</h2>
+          <div id="dashLastLogin" style="font-size:0.8rem; color:var(--text-muted); margin-top:0.2rem;"></div>
+        </div>
+        <a href="index.html" class="btn btn-primary" style="text-decoration:none;">Continue DSA Practice &rarr;</a>
+      </div>
+      <div class="portal-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Problems Solved</div>
+          <div class="kpi-value" id="kpiSolved">0 / 140</div>
+          <div class="kpi-sub" id="kpiDiffBreakdown">Easy 0 &bull; Med 0 &bull; Hard 0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Daily Streak</div>
+          <div class="kpi-value" id="kpiStreak">🔥 0 days</div>
+          <div class="kpi-sub" id="kpiLongestStreak">Longest: 0 days</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Submissions</div>
+          <div class="kpi-value" id="kpiSubmissions">0</div>
+          <div class="kpi-sub" id="kpiAccuracy">Accepted: 0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Starred Bookmarks</div>
+          <div class="kpi-value" id="kpiStarred">⭐ 0</div>
+          <div class="kpi-sub">Saved for interview revision</div>
+        </div>
+      </div>
+
+      <div class="portal-two-col">
+        <div>
+          <div class="portal-card">
+            <h3 style="margin-bottom:0.4rem;">🔥 90-Day Activity & Streak Heatmap</h3>
+            <p style="color:var(--text-secondary); font-size:0.83rem;">Every accepted submission or solved problem extends your daily placement streak.</p>
+            <div id="activityHeatmap" class="heatmap-grid"></div>
+          </div>
+
+          <div class="portal-card">
+            <h3 style="margin-bottom:0.75rem;">📚 Topic-by-Topic Mastery</h3>
+            <div id="sectionMasteryList" style="display:flex; flex-direction:column; gap:0.65rem;"></div>
+          </div>
+
+          <div class="portal-card">
+            <h3 style="margin-bottom:0.75rem;">🧭 Mentor Feedback & Guidance</h3>
+            <div id="mentorFeedbackList" style="display:flex; flex-direction:column; gap:0.75rem;"></div>
+          </div>
+
+          <div class="portal-card">
+            <h3 style="margin-bottom:0.75rem;">📂 Recent Submissions</h3>
+            <div style="overflow-x:auto;">
+              <table class="portal-table">
+                <thead>
+                  <tr><th>Problem</th><th>Lang</th><th>Verdict</th><th>Cases</th><th>Runtime</th><th>Engine</th></tr>
+                </thead>
+                <tbody id="recentSubsTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="portal-card">
+            <h3 style="margin-bottom:0.85rem;">👤 Profile & Avatar</h3>
+            <div style="display:flex; align-items:center; gap:1rem; margin-bottom:1rem;">
+              <div id="profileAvatarPreview" class="user-avatar-circle" style="width:64px; height:64px; font-size:1.4rem;"></div>
+              <div>
+                <input type="file" id="avatarFileInput" accept="image/*" style="font-size:0.82rem;" />
+                <div style="font-size:0.75rem; color:var(--text-muted); margin-top:0.3rem;">PNG, JPG, WEBP up to 5MB</div>
+              </div>
+            </div>
+
+            <form id="profileForm">
+              <div class="form-field">
+                <label>Full Name</label>
+                <input id="profFullName" class="form-input" type="text" required />
+              </div>
+              <div class="form-field">
+                <label>Bio / Placement Goal</label>
+                <textarea id="profBio" class="form-textarea" rows="3" placeholder="Targeting SWE roles in 2026..."></textarea>
+              </div>
+              <div class="form-field">
+                <label>Target Companies</label>
+                <input id="profCompanies" class="form-input" type="text" placeholder="Google, Amazon, Microsoft" />
+              </div>
+              <div class="form-field">
+                <label>Preferred Sandbox Language</label>
+                <select id="profLang" class="form-select">
+                  <option value="cpp">C++ 17</option>
+                  <option value="java">Java 21</option>
+                  <option value="python">Python 3</option>
+                  <option value="javascript">JavaScript (ES6)</option>
+                </select>
+              </div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem;">
+                <div class="form-field">
+                  <label>Theme</label>
+                  <select id="profTheme" class="form-select">
+                    <option value="dark">Dark</option>
+                    <option value="light">Light</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label>Daily Problem Goal</label>
+                  <input id="profDailyGoal" class="form-input" type="number" min="1" max="20" />
+                </div>
+              </div>
+              <label style="display:flex; align-items:center; gap:0.5rem; font-size:0.85rem; margin-bottom:1rem; cursor:pointer;">
+                <input id="profEmailNotif" type="checkbox" />
+                <span>Receive streak reminders & mentor notifications</span>
+              </label>
+              <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;">Save Profile & Settings</button>
+            </form>
+          </div>
+
+          <div class="portal-card">
+            <h3 style="margin-bottom:0.85rem;">🔐 Security & Password</h3>
+            <form id="changePasswordForm">
+              <div class="form-field">
+                <label>Current Password</label>
+                <input id="curPass" class="form-input" type="password" required />
+              </div>
+              <div class="form-field">
+                <label>New Password (min 8 chars, upper, lower, number & symbol)</label>
+                <input id="newPass" class="form-input" type="password" minlength="8" required />
+              </div>
+              <button type="submit" class="btn btn-secondary" style="width:100%; justify-content:center;">Update Password</button>
+            </form>
+          </div>
+
+          <div class="portal-card" style="border-color:rgba(239,68,68,0.35);">
+            <h3 style="margin-bottom:0.5rem; color:#fca5a5;">⚠️ Danger Zone — Delete Account</h3>
+            <p style="font-size:0.82rem; color:var(--text-secondary); margin-bottom:0.85rem;">Permanently delete your account, saved progress, notes, and submission history.</p>
+            <form id="deleteAccountForm">
+              <div class="form-field">
+                <label>Confirm Password</label>
+                <input id="deleteConfirmPw" class="form-input" type="password" placeholder="Enter password to confirm" />
+              </div>
+              <button type="submit" class="btn btn-outline" style="width:100%; justify-content:center; border-color:rgba(239,68,68,0.5); color:#fca5a5;">Delete My Account</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="toastContainer" class="toast-container"></div>
+  <script src="js/api-client.js"></script>
+  <script src="js/auth-ui.js"></script>
+  <script>
+    function toast(msg) {
+      const c = document.getElementById('toastContainer');
+      const t = document.createElement('div');
+      t.className = 'toast';
+      t.textContent = msg;
+      c.appendChild(t);
+      setTimeout(() => t.remove(), 2600);
+    }
+
+    async function loadDashboard() {
+      const promptEl = document.getElementById('dashboardAuthPrompt');
+      const contentEl = document.getElementById('dashboardContent');
+      if (!window.roroApi || !window.roroApi.isAuthenticated()) {
+        promptEl.style.display = 'block';
+        contentEl.style.display = 'none';
+        return;
+      }
+      promptEl.style.display = 'none';
+      contentEl.style.display = 'block';
+
+      try {
+        const [dash, subs] = await Promise.all([
+          window.roroApi.getDashboard(),
+          window.roroApi.getMySubmissions()
+        ]);
+        const u = dash.user;
+        document.getElementById('dashWelcomeName').textContent = `Welcome back, ${u.fullName}!`;
+        document.getElementById('dashLastLogin').textContent = u.lastLogin
+          ? `Last login: ${new Date(u.lastLogin).toLocaleString()}`
+          : 'First session active';
+        document.documentElement.setAttribute('data-theme', u.theme || 'dark');
+        document.getElementById('kpiSolved').textContent = `${dash.totalSolved} / ${dash.totalProblems}`;
+        document.getElementById('kpiDiffBreakdown').textContent =
+          `Easy ${dash.easySolved}/${dash.easyTotal} • Med ${dash.mediumSolved}/${dash.mediumTotal} • Hard ${dash.hardSolved}/${dash.hardTotal}`;
+        document.getElementById('kpiStreak').textContent = `🔥 ${u.currentStreak} days`;
+        document.getElementById('kpiLongestStreak').textContent = `Longest: ${u.longestStreak} days`;
+        document.getElementById('kpiSubmissions').textContent = dash.totalSubmissions;
+        document.getElementById('kpiAccuracy').textContent = `Accepted: ${dash.acceptedSubmissions}`;
+        document.getElementById('kpiStarred').textContent = `⭐ ${dash.totalStarred}`;
+
+        renderHeatmap(dash.recentActivity || []);
+        renderSections(dash.sectionBreakdown || []);
+        renderFeedback(dash.unreadFeedback || []);
+        renderSubs(subs || []);
+        populateProfile(u);
+      } catch (e) {
+        toast(e.message);
+      }
+    }
+
+    function renderHeatmap(activity) {
+      const map = new Map(activity.map(a => [a.date, a.problemsSolved + a.submissionsCount]));
+      const grid = document.getElementById('activityHeatmap');
+      const cells = [];
+      const today = new Date();
+      for (let i = 89; i >= 0; i--) {
+        const d = new Date(today);
+        d.setUTCDate(d.getUTCDate() - i);
+        const key = d.toISOString().slice(0, 10);
+        const count = map.get(key) || 0;
+        const lvl = count === 0 ? '' : count === 1 ? 'lvl-1' : count <= 3 ? 'lvl-2' : 'lvl-3';
+        cells.push(`<div class="heatmap-cell ${lvl}" title="${key}: ${count} activities"></div>`);
+      }
+      grid.innerHTML = cells.join('');
+    }
+
+    function renderSections(list) {
+      const el = document.getElementById('sectionMasteryList');
+      el.innerHTML = list.map(s => {
+        const pct = s.total > 0 ? Math.round((s.solved / s.total) * 100) : 0;
+        return `
+          <div>
+            <div style="display:flex; justify-content:space-between; font-size:0.84rem; margin-bottom:0.2rem;">
+              <span>${s.sectionName}</span>
+              <span style="color:var(--text-secondary);">${s.solved}/${s.total} (${pct}%)</span>
+            </div>
+            <div class="stat-progress-bar"><div class="stat-progress-fill easy-fill" style="width:${pct}%"></div></div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderFeedback(items) {
+      const el = document.getElementById('mentorFeedbackList');
+      if (!items.length) {
+        el.innerHTML = '<div style="color:var(--text-muted); font-size:0.85rem;">No mentor feedback yet. Keep practicing!</div>';
+        return;
+      }
+      el.innerHTML = items.map(f => `
+        <div style="padding:0.85rem; border-radius:8px; background:var(--bg-primary); border:1px solid var(--border-color);">
+          <div style="display:flex; justify-content:space-between; font-size:0.78rem; color:var(--text-muted); margin-bottom:0.35rem;">
+            <span><strong>${f.mentorName}</strong> &bull; ${f.feedbackType}${f.problemTitle ? ' &bull; ' + f.problemTitle : ''}</span>
+            <span>${new Date(f.createdAt).toLocaleDateString()}</span>
+          </div>
+          <div style="font-size:0.9rem;">${f.message}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderSubs(subs) {
+      const tbody = document.getElementById('recentSubsTable');
+      if (!subs.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="color:var(--text-muted); text-align:center;">No submissions yet.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = subs.slice(0, 15).map(s => `
+        <tr>
+          <td>${s.problemTitle}</td>
+          <td style="text-transform:uppercase; font-weight:700;">${s.language}</td>
+          <td style="color:${s.status === 'Accepted' ? 'var(--diff-easy)' : 'var(--diff-hard)'}; font-weight:700;">${s.status}</td>
+          <td>${s.passedCount}/${s.totalCount}</td>
+          <td>${s.runtimeMs} ms</td>
+          <td>${s.executionEngine}</td>
+        </tr>
+      `).join('');
+    }
+
+    function populateProfile(u) {
+      const av = document.getElementById('profileAvatarPreview');
+      const initials = (u.fullName || 'U').split(' ').map(s => s[0]).join('').slice(0, 2).toUpperCase();
+      av.innerHTML = u.avatarUrl ? `<img src="${u.avatarUrl}" alt="Avatar" />` : initials;
+      document.getElementById('profFullName').value = u.fullName || '';
+      document.getElementById('profBio').value = u.bio || '';
+      document.getElementById('profCompanies').value = u.targetCompanies || '';
+      document.getElementById('profLang').value = u.preferredLanguage || 'cpp';
+      document.getElementById('profTheme').value = u.theme || 'dark';
+      document.getElementById('profDailyGoal').value = u.dailyGoal || 2;
+      document.getElementById('profEmailNotif').checked = !!u.emailNotifications;
+    }
+
+    document.getElementById('avatarFileInput').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const updated = await window.roroApi.uploadAvatar(file);
+        populateProfile(updated);
+        toast('Profile picture uploaded!');
+      } catch (err) { toast(err.message); }
+    });
+
+    document.getElementById('profileForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        const updated = await window.roroApi.updateProfile({
+          fullName: document.getElementById('profFullName').value,
+          bio: document.getElementById('profBio').value,
+          targetCompanies: document.getElementById('profCompanies').value,
+          preferredLanguage: document.getElementById('profLang').value,
+          theme: document.getElementById('profTheme').value,
+          dailyGoal: parseInt(document.getElementById('profDailyGoal').value, 10) || 2,
+          emailNotifications: document.getElementById('profEmailNotif').checked
+        });
+        populateProfile(updated);
+        document.documentElement.setAttribute('data-theme', updated.theme);
+        toast('Profile & settings saved!');
+      } catch (err) { toast(err.message); }
+    });
+
+    document.getElementById('changePasswordForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        const res = await window.roroApi.changePassword(
+          document.getElementById('curPass').value,
+          document.getElementById('newPass').value
+        );
+        e.target.reset();
+        toast(res.message);
+      } catch (err) { toast(err.message); }
+    });
+
+    document.getElementById('deleteAccountForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!confirm('Are you sure you want to permanently delete your account and all progress?')) return;
+      try {
+        await window.roroApi.deleteAccount(document.getElementById('deleteConfirmPw').value);
+        window.location.href = 'login.html';
+      } catch (err) { toast(err.message); }
+    });
+
+    window.addEventListener('roro:auth-changed', loadDashboard);
+    document.addEventListener('DOMContentLoaded', loadDashboard);
+  </script>
+</body>
+</html>

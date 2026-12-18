@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mentor Portal | RoRo Placement Platform</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/platform.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a href="index.html" class="brand">
+        <div class="brand-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+        </div>
+        <div class="brand-text-wrap">
+          <div class="brand-title"><span>DSA Placement Sheet</span><span class="brand-pro-badge">MENTOR PORTAL</span></div>
+          <div class="brand-subtitle">Monitor Student Progress & Provide Guidance</div>
+        </div>
+      </a>
+      <div class="nav-actions">
+        <a href="index.html" class="btn btn-outline nav-btn" style="text-decoration:none;">Practice 140 Arena</a>
+        <a href="dashboard.html" class="btn btn-outline nav-btn" style="text-decoration:none;">My Dashboard</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="portal-container">
+    <div id="mentorGuardMsg" class="portal-card" style="display:none; text-align:center; padding:3rem;">
+      <h2>Mentor or Admin Access Required</h2>
+      <p style="color:var(--text-secondary); margin:0.65rem 0 1.25rem;">Sign in with a Mentor or Admin account (e.g. <code>mentor@roro.dev</code>) to review student cohorts.</p>
+      <button class="btn btn-primary" onclick="window.roroAuthUi && window.roroAuthUi.openAuthModal('login')">Sign In</button>
+    </div>
+
+    <div id="mentorContent" style="display:none;">
+      <div class="portal-two-col">
+        <div class="portal-card">
+          <h3 style="margin-bottom:0.85rem;">🎓 Student Progress Cohort</h3>
+          <div style="overflow-x:auto;">
+            <table class="portal-table">
+              <thead>
+                <tr><th>Student</th><th>Solved</th><th>Streak</th><th>Accepted / Total</th><th>Action</th></tr>
+              </thead>
+              <tbody id="studentsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div>
+          <div class="portal-card" id="studentDetailCard">
+            <h3 style="margin-bottom:0.5rem;">📋 Student Inspection & Feedback</h3>
+            <p id="selectedStudentLabel" style="color:var(--text-secondary); font-size:0.86rem; margin-bottom:1rem;">Select a student from the cohort table to review submissions and send guidance.</p>
+
+            <form id="mentorFeedbackForm" style="display:none;">
+              <input type="hidden" id="fbStudentId" />
+              <div class="form-field">
+                <label>Feedback Category</label>
+                <select id="fbType" class="form-select">
+                  <option value="GUIDANCE">Guidance</option>
+                  <option value="CODE_REVIEW">Code Review</option>
+                  <option value="STREAK_NUDGE">Streak Nudge</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label>Problem ID (Optional, e.g. arr_7)</label>
+                <input id="fbProblemId" class="form-input" type="text" placeholder="arr_7" />
+              </div>
+              <div class="form-field">
+                <label>Guidance Message</label>
+                <textarea id="fbMessage" class="form-textarea" rows="3" required placeholder="Review complexity, suggest next pattern..."></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;">Send Mentor Feedback</button>
+            </form>
+
+            <div id="studentRecentSubs" style="margin-top:1.1rem;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="toastContainer" class="toast-container"></div>
+  <script src="js/api-client.js"></script>
+  <script src="js/auth-ui.js"></script>
+  <script>
+    function toast(msg) {
+      const c = document.getElementById('toastContainer');
+      const t = document.createElement('div');
+      t.className = 'toast';
+      t.textContent = msg;
+      c.appendChild(t);
+      setTimeout(() => t.remove(), 2600);
+    }
+
+    async function loadMentorPortal() {
+      const user = window.roroApi && window.roroApi.getUser();
+      const guard = document.getElementById('mentorGuardMsg');
+      const content = document.getElementById('mentorContent');
+      if (!user || (user.role !== 'MENTOR' && user.role !== 'ADMIN')) {
+        guard.style.display = 'block';
+        content.style.display = 'none';
+        return;
+      }
+      guard.style.display = 'none';
+      content.style.display = 'block';
+
+      try {
+        const students = await window.roroApi.getMentorStudents();
+        const tbody = document.getElementById('studentsTableBody');
+        tbody.innerHTML = students.map(s => `
+          <tr>
+            <td><strong>${s.fullName}</strong><br><span style="font-size:0.75rem; color:var(--text-muted);">${s.email}</span></td>
+            <td>${s.solvedCount} / ${s.totalProblems}</td>
+            <td>🔥 ${s.currentStreak}d (max ${s.longestStreak}d)</td>
+            <td>${s.acceptedSubmissions} / ${s.totalSubmissions}</td>
+            <td><button class="btn btn-outline" style="font-size:0.75rem; padding:0.25rem 0.6rem;" onclick="inspectStudent('${s.id}', '${s.fullName.replace(/'/g, '')}')">Review</button></td>
+          </tr>
+        `).join('');
+      } catch (e) { toast(e.message); }
+    }
+
+    window.inspectStudent = async function (id, name) {
+      document.getElementById('fbStudentId').value = id;
+      document.getElementById('selectedStudentLabel').textContent = `Reviewing: ${name}`;
+      document.getElementById('mentorFeedbackForm').style.display = 'block';
+      try {
+        const subs = await window.roroApi.getMentorStudentSubmissions(id);
+        const container = document.getElementById('studentRecentSubs');
+        if (!subs.length) {
+          container.innerHTML = '<div style="font-size:0.83rem; color:var(--text-muted);">No submissions recorded yet.</div>';
+          return;
+        }
+        container.innerHTML = '<h4 style="margin-bottom:0.5rem;">Recent Student Submissions</h4>' + subs.slice(0, 6).map(s => `
+          <div style="padding:0.65rem; border-radius:6px; border:1px solid var(--border-color); background:var(--bg-primary); margin-bottom:0.5rem; font-size:0.82rem;">
+            <div style="display:flex; justify-content:space-between;">
+              <strong>${s.problemTitle} (${s.problemId})</strong>
+              <span style="color:${s.status === 'Accepted' ? 'var(--diff-easy)' : 'var(--diff-hard)'};">${s.status}</span>
+            </div>
+            <div style="color:var(--text-muted);">${s.language.toUpperCase()} &bull; ${s.passedCount}/${s.totalCount} &bull; ${s.runtimeMs}ms</div>
+          </div>
+        `).join('');
+      } catch (e) { toast(e.message); }
+    };
+
+    document.getElementById('mentorFeedbackForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        await window.roroApi.postMentorFeedback({
+          studentId: document.getElementById('fbStudentId').value,
+          feedbackType: document.getElementById('fbType').value,
+          problemId: document.getElementById('fbProblemId').value.trim() || null,
+          message: document.getElementById('fbMessage').value.trim()
+        });
+        document.getElementById('fbMessage').value = '';
+        toast('Guidance sent to student!');
+      } catch (err) { toast(err.message); }
+    });
+
+    window.addEventListener('roro:auth-changed', loadMentorPortal);
+    document.addEventListener('DOMContentLoaded', loadMentorPortal);
+  </script>
+</body>
+</html>

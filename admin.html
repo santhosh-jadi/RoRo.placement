@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Console | RoRo Placement Platform</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/platform.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a href="index.html" class="brand">
+        <div class="brand-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+        </div>
+        <div class="brand-text-wrap">
+          <div class="brand-title"><span>DSA Placement Sheet</span><span class="brand-pro-badge">ADMIN CONSOLE</span></div>
+          <div class="brand-subtitle">Manage Questions, Hidden Test Suites & User Roles</div>
+        </div>
+      </a>
+      <div class="nav-actions">
+        <a href="index.html" class="btn btn-outline nav-btn" style="text-decoration:none;">Practice 140 Arena</a>
+        <a href="dashboard.html" class="btn btn-outline nav-btn" style="text-decoration:none;">My Dashboard</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="portal-container">
+    <div id="adminGuardMsg" class="portal-card" style="display:none; text-align:center; padding:3rem;">
+      <h2>Administrator Access Required</h2>
+      <p style="color:var(--text-secondary); margin:0.65rem 0 1.25rem;">Sign in as an Admin (e.g. <code>admin@roro.dev</code>) to manage platform questions and users.</p>
+      <button class="btn btn-primary" onclick="window.roroAuthUi && window.roroAuthUi.openAuthModal('login')">Sign In</button>
+    </div>
+
+    <div id="adminContent" style="display:none;">
+      <div class="portal-grid">
+        <div class="kpi-card"><div class="kpi-label">Total Users</div><div class="kpi-value" id="admUsers">0</div></div>
+        <div class="kpi-card"><div class="kpi-label">DSA Problems</div><div class="kpi-value" id="admProblems">0</div></div>
+        <div class="kpi-card"><div class="kpi-label">Test Cases</div><div class="kpi-value" id="admCases">0</div></div>
+        <div class="kpi-card"><div class="kpi-label">Submissions / Redis</div><div class="kpi-value" id="admSubs">0</div><div class="kpi-sub" id="admRedis">Redis: checking...</div></div>
+      </div>
+
+      <div class="portal-two-col">
+        <div class="portal-card">
+          <h3 style="margin-bottom:0.85rem;">👥 User & Role Management</h3>
+          <div style="overflow-x:auto;">
+            <table class="portal-table">
+              <thead>
+                <tr><th>User</th><th>Role</th><th>Verified</th><th>Status</th></tr>
+              </thead>
+              <tbody id="adminUsersBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="portal-card">
+          <h3 style="margin-bottom:0.85rem;">➕ Create / Update Coding Question</h3>
+          <form id="adminProblemForm">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem;">
+              <div class="form-field">
+                <label>Problem ID</label>
+                <input id="admProbId" class="form-input" placeholder="arr_21" required />
+              </div>
+              <div class="form-field">
+                <label>Section</label>
+                <select id="admSectionId" class="form-select">
+                  <option value="arrays-strings">Arrays & Strings</option>
+                  <option value="linked-lists">Linked Lists</option>
+                  <option value="stack-queue">Stack & Queue</option>
+                  <option value="hashing">Hashing</option>
+                  <option value="searching-sorting">Searching & Sorting</option>
+                  <option value="trees-bst">Trees & BST</option>
+                  <option value="heap-priority-queue">Heap & Priority Queue</option>
+                  <option value="graphs">Graphs</option>
+                  <option value="recursion-backtracking">Recursion & Backtracking</option>
+                  <option value="greedy">Greedy</option>
+                  <option value="dynamic-programming">Dynamic Programming</option>
+                </select>
+              </div>
+            </div>
+            <div style="display:grid; grid-template-columns:1.4fr 1fr; gap:0.75rem;">
+              <div class="form-field">
+                <label>Title</label>
+                <input id="admTitle" class="form-input" placeholder="Subarray Product Less Than K" required />
+              </div>
+              <div class="form-field">
+                <label>Difficulty</label>
+                <select id="admDiff" class="form-select">
+                  <option value="Easy">Easy</option>
+                  <option value="Medium" selected>Medium</option>
+                  <option value="Hard">Hard</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-field">
+              <label>Function Name (Entry point)</label>
+              <input id="admFnName" class="form-input" placeholder="numSubarrayProductLessThanK" required />
+            </div>
+            <div class="form-field">
+              <label>Description</label>
+              <textarea id="admDesc" class="form-textarea" rows="3" required></textarea>
+            </div>
+            <div class="form-field">
+              <label>Test Cases JSON (Sample + Hidden)</label>
+              <textarea id="admCasesJson" class="form-textarea" rows="4" style="font-family:var(--font-mono); font-size:0.78rem;">[
+  { "caseOrder": 1, "hidden": false, "input": [[10, 5, 2, 6], 100], "expected": 8, "description": "Sample case" },
+  { "caseOrder": 2, "hidden": true, "input": [[1, 2, 3], 0], "expected": 0, "description": "Hidden edge case" }
+]</textarea>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;">Save Problem to PostgreSQL</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="toastContainer" class="toast-container"></div>
+  <script src="js/api-client.js"></script>
+  <script src="js/auth-ui.js"></script>
+  <script>
+    function toast(msg) {
+      const c = document.getElementById('toastContainer');
+      const t = document.createElement('div');
+      t.className = 'toast';
+      t.textContent = msg;
+      c.appendChild(t);
+      setTimeout(() => t.remove(), 2600);
+    }
+
+    async function loadAdminConsole() {
+      const user = window.roroApi && window.roroApi.getUser();
+      const guard = document.getElementById('adminGuardMsg');
+      const content = document.getElementById('adminContent');
+      if (!user || user.role !== 'ADMIN') {
+        guard.style.display = 'block';
+        content.style.display = 'none';
+        return;
+      }
+      guard.style.display = 'none';
+      content.style.display = 'block';
+
+      try {
+        const [stats, users] = await Promise.all([
+          window.roroApi.getAdminStats(),
+          window.roroApi.getAdminUsers()
+        ]);
+        document.getElementById('admUsers').textContent = stats.totalUsers;
+        document.getElementById('admProblems').textContent = stats.totalProblems;
+        document.getElementById('admCases').textContent = stats.totalTestCases;
+        document.getElementById('admSubs').textContent = stats.totalSubmissions;
+        document.getElementById('admRedis').textContent = `Redis: ${stats.redisConnected ? 'Connected' : 'In-Memory Fallback'}`;
+
+        document.getElementById('adminUsersBody').innerHTML = users.map(u => `
+          <tr>
+            <td><strong>${u.fullName}</strong><br><span style="font-size:0.75rem; color:var(--text-muted);">${u.email}</span></td>
+            <td>
+              <select class="form-select" style="padding:0.25rem; font-size:0.78rem;" onchange="changeRole('${u.id}', this.value)">
+                <option value="STUDENT" ${u.role === 'STUDENT' ? 'selected' : ''}>STUDENT</option>
+                <option value="MENTOR" ${u.role === 'MENTOR' ? 'selected' : ''}>MENTOR</option>
+                <option value="ADMIN" ${u.role === 'ADMIN' ? 'selected' : ''}>ADMIN</option>
+              </select>
+            </td>
+            <td>${u.emailVerified ? '✓' : 'Pending'}</td>
+            <td>
+              <button class="btn btn-outline" style="font-size:0.74rem; padding:0.2rem 0.5rem;" onclick="toggleUser('${u.id}', ${!u.enabled})">
+                ${u.enabled ? 'Active' : 'Disabled'}
+              </button>
+            </td>
+          </tr>
+        `).join('');
+      } catch (e) { toast(e.message); }
+    }
+
+    window.changeRole = async function (id, role) {
+      try {
+        await window.roroApi.updateUserRole(id, role);
+        toast(`Updated role to ${role}`);
+      } catch (e) { toast(e.message); }
+    };
+
+    window.toggleUser = async function (id, enabled) {
+      try {
+        await window.roroApi.updateUserStatus(id, enabled);
+        loadAdminConsole();
+        toast(`User ${enabled ? 'enabled' : 'disabled'}`);
+      } catch (e) { toast(e.message); }
+    };
+
+    document.getElementById('adminProblemForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        const testCases = JSON.parse(document.getElementById('admCasesJson').value);
+        const id = document.getElementById('admProbId').value.trim();
+        await window.roroApi.updateAdminProblem(id, {
+          id,
+          sectionId: document.getElementById('admSectionId').value,
+          problemOrder: 999,
+          title: document.getElementById('admTitle').value.trim(),
+          difficulty: document.getElementById('admDiff').value,
+          fnName: document.getElementById('admFnName').value.trim(),
+          description: document.getElementById('admDesc').value.trim(),
+          testCases
+        });
+        toast(`Problem ${id} saved to PostgreSQL!`);
+        loadAdminConsole();
+      } catch (err) { toast(err.message); }
+    });
+
+    window.addEventListener('roro:auth-changed', loadAdminConsole);
+    document.addEventListener('DOMContentLoaded', loadAdminConsole);
+  </script>
+</body>
+</html>

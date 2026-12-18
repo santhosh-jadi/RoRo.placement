@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create Your Account | Sign Up — RoRo Placement</title>
+  <link rel="stylesheet" href="css/auth.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <main class="auth-shell">
+    <section class="auth-brand-panel">
+      <a href="index.html" class="auth-logo-link">
+        <div class="auth-logo-mark">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <polyline points="16 18 22 12 16 6"></polyline>
+            <polyline points="8 6 2 12 8 18"></polyline>
+          </svg>
+        </div>
+        <div>
+          <div class="auth-logo-title">RoRo Placement</div>
+          <div class="auth-logo-sub">DSA Placement Preparation Web App</div>
+        </div>
+      </a>
+
+      <h2 class="auth-showcase-heading">Build Interview Confidence with <span>Structured DSA Practice</span></h2>
+      <p class="auth-showcase-desc">
+        Create your free student account to save progress across devices, track daily streaks, run multi-language code in our sandbox, and visualize algorithms step by step.
+      </p>
+
+      <div class="auth-dsa-illustration" aria-hidden="true">
+        <svg viewBox="0 0 420 130" width="100%" height="130">
+          <rect x="26" y="42" width="52" height="52" rx="10" fill="#1e1b4b" stroke="#8b5cf6" stroke-width="2" />
+          <text x="52" y="73" fill="#fff" font-size="14" font-weight="700" text-anchor="middle">2</text>
+          <rect x="96" y="42" width="52" height="52" rx="10" fill="#172554" stroke="#3b82f6" stroke-width="2" />
+          <text x="122" y="73" fill="#93c5fd" font-size="14" font-weight="700" text-anchor="middle">7</text>
+          <rect x="166" y="42" width="52" height="52" rx="10" fill="#0f172a" stroke="#475569" stroke-width="2" />
+          <text x="192" y="73" fill="#cbd5e1" font-size="14" font-weight="700" text-anchor="middle">11</text>
+          <rect x="236" y="42" width="52" height="52" rx="10" fill="#0f172a" stroke="#475569" stroke-width="2" />
+          <text x="262" y="73" fill="#cbd5e1" font-size="14" font-weight="700" text-anchor="middle">15</text>
+          <rect x="312" y="42" width="84" height="52" rx="10" fill="rgba(16,185,129,0.16)" stroke="#10b981" stroke-width="2" />
+          <text x="354" y="73" fill="#34d399" font-size="13" font-weight="700" text-anchor="middle">[0, 1] ✓</text>
+        </svg>
+      </div>
+    </section>
+
+    <section class="auth-card">
+      <div class="auth-card-header">
+        <h1>Create Your Account</h1>
+        <p>Start your journey towards placement success.</p>
+      </div>
+
+      <div id="signupAlert" class="auth-alert" role="alert"></div>
+
+      <form id="signupForm" novalidate>
+        <div class="auth-field">
+          <label for="regFullName">Full Name</label>
+          <input id="regFullName" class="auth-input" type="text" autocomplete="name" placeholder="Aarav Sharma" required />
+          <div id="regNameErr" class="field-error"></div>
+        </div>
+
+        <div class="auth-field">
+          <label for="regEmail">Email Address</label>
+          <input id="regEmail" class="auth-input" type="email" autocomplete="email" placeholder="aarav@college.edu" required />
+          <div id="regEmailErr" class="field-error"></div>
+        </div>
+
+        <div class="auth-field">
+          <label for="regPassword">Password</label>
+          <div class="auth-input-wrap">
+            <input id="regPassword" class="auth-input" type="password" autocomplete="new-password" placeholder="Min 8 chars, upper, lower, number, symbol" required />
+            <button type="button" class="auth-pw-toggle" data-toggle-pw="regPassword">Show</button>
+          </div>
+          <div class="pw-strength-wrap">
+            <div class="pw-strength-bar"><div id="pwStrengthFill" class="pw-strength-fill"></div></div>
+            <div id="pwStrengthText" class="pw-strength-text">Use 8+ chars with uppercase, lowercase, number & symbol.</div>
+          </div>
+          <div id="regPasswordErr" class="field-error"></div>
+        </div>
+
+        <div class="auth-field">
+          <label for="regConfirmPassword">Confirm Password</label>
+          <div class="auth-input-wrap">
+            <input id="regConfirmPassword" class="auth-input" type="password" autocomplete="new-password" placeholder="Re-enter your password" required />
+            <button type="button" class="auth-pw-toggle" data-toggle-pw="regConfirmPassword">Show</button>
+          </div>
+          <div id="regConfirmErr" class="field-error"></div>
+        </div>
+
+        <div style="margin-bottom:1.15rem;">
+          <label class="auth-checkbox-label">
+            <input id="acceptTerms" type="checkbox" required />
+            <span>I accept the Terms and Conditions & Privacy Policy</span>
+          </label>
+          <div id="regTermsErr" class="field-error"></div>
+        </div>
+
+        <button id="signupSubmitBtn" type="submit" class="auth-submit-btn">Create Account</button>
+      </form>
+
+      <div class="auth-divider" id="signupOauthDivider" style="display:none;">or</div>
+
+      <button id="googleSignUpBtn" type="button" class="auth-secondary-btn" style="display:none;">
+        <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.5 3.9-5.5 3.9-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.9 1.5l2.7-2.6C16.9 3.3 14.7 2.4 12 2.4 6.7 2.4 2.4 6.7 2.4 12s4.3 9.6 9.6 9.6c5.5 0 9.2-3.9 9.2-9.4 0-.6-.1-1.1-.2-1.6H12z"/></svg>
+        <span>Sign up with Google</span>
+      </button>
+
+      <p class="auth-footer-note">
+        Already have an account? <a href="login.html" class="auth-link">Login</a>
+      </p>
+    </section>
+  </main>
+
+  <script src="js/api-client.js"></script>
+  <script>
+    (function () {
+      const form = document.getElementById('signupForm');
+      const nameEl = document.getElementById('regFullName');
+      const emailEl = document.getElementById('regEmail');
+      const pwEl = document.getElementById('regPassword');
+      const confirmEl = document.getElementById('regConfirmPassword');
+      const termsEl = document.getElementById('acceptTerms');
+      const submitBtn = document.getElementById('signupSubmitBtn');
+      const alertBox = document.getElementById('signupAlert');
+
+      const nameErr = document.getElementById('regNameErr');
+      const emailErr = document.getElementById('regEmailErr');
+      const pwErr = document.getElementById('regPasswordErr');
+      const confirmErr = document.getElementById('regConfirmErr');
+      const termsErr = document.getElementById('regTermsErr');
+
+      const strengthFill = document.getElementById('pwStrengthFill');
+      const strengthText = document.getElementById('pwStrengthText');
+
+      document.querySelectorAll('[data-toggle-pw]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const inp = document.getElementById(btn.dataset.togglePw);
+          const isPw = inp.type === 'password';
+          inp.type = isPw ? 'text' : 'password';
+          btn.textContent = isPw ? 'Hide' : 'Show';
+        });
+      });
+
+      function evaluatePassword(pw) {
+        let score = 0;
+        if (pw.length >= 8) score++;
+        if (/[A-Z]/.test(pw)) score++;
+        if (/[a-z]/.test(pw)) score++;
+        if (/\d/.test(pw)) score++;
+        if (/[^A-Za-z0-9]/.test(pw)) score++;
+        return score;
+      }
+
+      pwEl.addEventListener('input', () => {
+        const s = evaluatePassword(pwEl.value);
+        const pct = (s / 5) * 100;
+        strengthFill.style.width = pct + '%';
+        if (s <= 2) {
+          strengthFill.style.background = '#ef4444';
+          strengthText.textContent = 'Weak — add uppercase, lowercase, number, and symbol (min 8 chars).';
+        } else if (s <= 4) {
+          strengthFill.style.background = '#f59e0b';
+          strengthText.textContent = 'Moderate — add one more character type for full security.';
+        } else {
+          strengthFill.style.background = '#10b981';
+          strengthText.textContent = 'Strong password!';
+        }
+      });
+
+      function showAlert(msg, kind) {
+        alertBox.className = 'auth-alert ' + kind;
+        alertBox.textContent = msg;
+      }
+
+      function validate() {
+        let ok = true;
+        [nameErr, emailErr, pwErr, confirmErr, termsErr].forEach(e => e.textContent = '');
+        [nameEl, emailEl, pwEl, confirmEl].forEach(e => e.classList.remove('invalid'));
+
+        if (nameEl.value.trim().length < 2) {
+          nameErr.textContent = 'Full name is required (at least 2 characters).';
+          nameEl.classList.add('invalid');
+          ok = false;
+        }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailEl.value.trim())) {
+          emailErr.textContent = 'Enter a valid email address.';
+          emailEl.classList.add('invalid');
+          ok = false;
+        }
+        if (evaluatePassword(pwEl.value) < 5) {
+          pwErr.textContent = 'Password must be 8+ chars with upper, lower, number, and special character.';
+          pwEl.classList.add('invalid');
+          ok = false;
+        }
+        if (confirmEl.value !== pwEl.value || !confirmEl.value) {
+          confirmErr.textContent = 'Passwords do not match.';
+          confirmEl.classList.add('invalid');
+          ok = false;
+        }
+        if (!termsEl.checked) {
+          termsErr.textContent = 'Please accept the Terms and Conditions to continue.';
+          ok = false;
+        }
+        return ok;
+      }
+
+      let isSubmitting = false;
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (isSubmitting || !validate()) return;
+        isSubmitting = true;
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Creating Account...';
+        alertBox.className = 'auth-alert';
+
+        try {
+          await window.roroApi.register({
+            fullName: nameEl.value.trim(),
+            email: emailEl.value.trim(),
+            password: pwEl.value
+          });
+          window.location.href = 'dashboard.html?welcome=1';
+        } catch (err) {
+          showAlert(err.message || 'Could not create account.', 'error');
+          isSubmitting = false;
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Create Account';
+        }
+      });
+
+      const googleSignUpBtn = document.getElementById('googleSignUpBtn');
+      const signupOauthDivider = document.getElementById('signupOauthDivider');
+      let googleAuthUrl = '';
+      window.roroApi.getOAuthProviders().then(info => {
+        if (info && info.googleEnabled && info.googleAuthUrl) {
+          googleAuthUrl = info.googleAuthUrl;
+          signupOauthDivider.style.display = 'flex';
+          googleSignUpBtn.style.display = 'inline-flex';
+        }
+      }).catch(() => {});
+
+      googleSignUpBtn.addEventListener('click', () => {
+        if (googleAuthUrl) window.location.href = googleAuthUrl;
+      });
+    })();
+  </script>
+</body>
+</html>
