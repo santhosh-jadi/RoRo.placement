@@ -9,8 +9,11 @@
   function resolveApiBase() {
     if (window.RORO_API_BASE) return window.RORO_API_BASE;
     const { protocol, hostname, port } = window.location;
-    if ((hostname === 'localhost' || hostname === '127.0.0.1') && port && port !== '8080') {
-      return `${protocol}//${hostname}:8080`;
+    if (protocol === 'file:') return 'http://localhost:8080';
+    const isLocalHost = hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '[::1]' || hostname === '0.0.0.0';
+    if (isLocalHost && port !== '8080') {
+      const targetHost = (hostname === '[::1]' || hostname === '0.0.0.0') ? 'localhost' : hostname;
+      return `${protocol}//${targetHost}:8080`;
     }
     return '';
   }
@@ -104,12 +107,32 @@
         if (csrf) headers['X-XSRF-TOKEN'] = csrf;
       }
 
-      const res = await fetch(`${this.baseUrl}${path}`, {
-        ...options,
-        method,
-        credentials: 'include',
-        headers
-      });
+      let res;
+      try {
+        res = await fetch(`${this.baseUrl}${path}`, {
+          ...options,
+          method,
+          credentials: 'include',
+          headers
+        });
+      } catch (netErr) {
+        const target = this.baseUrl || window.location.origin;
+        throw new Error(`Cannot reach backend server (${target}). Start the server on http://localhost:8080 and try again.`);
+      }
+
+      if (res.status === 404 && !this.baseUrl && path.startsWith('/api/')) {
+        this.baseUrl = 'http://localhost:8080';
+        try {
+          res = await fetch(`${this.baseUrl}${path}`, {
+            ...options,
+            method,
+            credentials: 'include',
+            headers
+          });
+        } catch (netErr) {
+          throw new Error('Cannot reach backend server at http://localhost:8080. Start the backend server and try again.');
+        }
+      }
 
       if (res.status === 401 && retryOn401 && !path.startsWith('/api/auth/')) {
         const refreshed = await this.refreshAccessToken();
