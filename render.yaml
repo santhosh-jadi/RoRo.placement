@@ -1,0 +1,45 @@
+services:
+  - type: web
+    name: roro-placement-backend
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: JWT_SECRET
+        generateValue: true
+      - key: APP_FRONTEND_URL
+        value: https://roro1029.netlify.app
+      - key: APP_CORS_ALLOWED_ORIGINS
+        value: https://roro1029.netlify.app
+      - key: APP_COOKIE_SECURE
+        value: "true"
+      - key: APP_COOKIE_SAME_SITE
+        value: None
+      - key: APP_EXPOSE_DEV_TOKENS
+        value: "false"
+      - key: DB_HOST
+        fromDatabase:
+          name: roro-placement-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: roro-placement-db
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: roro-placement-db
+          property: database
+      - key: SPRING_DATASOURCE_USERNAME
+        fromDatabase:
+          name: roro-placement-db
+          property: user
+      - key: SPRING_DATASOURCE_PASSWORD
+        fromDatabase:
+          name: roro-placement-db
+          property: password
+
+databases:
+  - name: roro-placement-db
+    databaseName: roro_placement
+    user: roro

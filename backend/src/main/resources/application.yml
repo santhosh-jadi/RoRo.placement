@@ -7,7 +7,7 @@ spring:
   application:
     name: roro-placement-platform
   datasource:
-    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/roro_placement}
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:roro_placement}}
     username: ${SPRING_DATASOURCE_USERNAME:roro}
     password: ${SPRING_DATASOURCE_PASSWORD:roro_secret}
     driver-class-name: org.postgresql.Driver
