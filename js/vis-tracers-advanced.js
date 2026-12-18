@@ -163,6 +163,13 @@
           variables: { visiting: arr[idx], queue: `[${q.map(i => arr[i]).join(', ')}]`, order: `[${visited.map(i => arr[i]).join(', ')}]` }
         });
       }
+      tb.addStep({
+        activeLine: 2, operation: 'DONE', title: 'Level-Order BFS Complete',
+        what: `Visited all ${visited.length} nodes: [${visited.map(i => arr[i]).join(', ')}].`,
+        changing: 'queue = []', why: 'All levels traversed top-to-bottom, left-to-right.', next: 'Done.',
+        nodes, edges, visitedNodes: visited, queue: [],
+        variables: { order: `[${visited.map(i => arr[i]).join(', ')}]` }
+      });
       return tb.build({
         examples: [
           { label: 'Complete Tree (7)', input: '1, 2, 3, 4, 5, 6, 7', expected: '[1,2,3,4,5,6,7]' },
@@ -293,7 +300,15 @@
           '      dist[v] = dist[u] + w; pq.push((dist[v], v))'
         ]
       });
-      const start = Math.max(0, Math.min(5, parseInt((customRaw || '0').replace(/\D/g, ''), 10) || 0));
+      let start = 0;
+      if (customRaw && customRaw.trim() && customRaw.trim() !== 'Start: 0') {
+        const cleaned = customRaw.replace(/start\s*:\s*/i, '').trim();
+        const parsedStart = Number(cleaned);
+        if (!Number.isInteger(parsedStart) || parsedStart < 0 || parsedStart > 5) {
+          return { error: 'Enter a valid start vertex from 0 to 5 (e.g. 0).' };
+        }
+        start = parsedStart;
+      }
       const dist = Array(6).fill(Infinity);
       dist[start] = 0;
       const visited = [];
@@ -311,6 +326,15 @@
         const [d, u] = pq.shift();
         if (visited.includes(u)) continue;
         visited.push(u);
+        tb.addStep({
+          activeLine: 4, operation: 'POP',
+          title: `Settle Minimum Vertex ${u} (dist = ${d})`,
+          what: `Pop (${d}, ${u}) from priority queue; shortest distance to ${u} is finalized as ${d}.`,
+          changing: `settled += ${u}`, why: 'With non-negative weights, minimum vertex in PQ cannot be improved further.',
+          next: `Inspect outgoing edges of ${u}.`,
+          nodes, edges, activeNode: u, visitedNodes: [...visited],
+          variables: { u, distU: d, settled: `[${visited.join(', ')}]`, dist: dist.map(x => x === Infinity ? '∞' : x).join(', ') }
+        });
         for (const [v, w] of adj[u]) {
           if (dist[u] + w < dist[v]) {
             dist[v] = dist[u] + w;
@@ -328,8 +352,19 @@
           }
         }
       }
+      tb.addStep({
+        activeLine: 3, operation: 'DONE',
+        title: `Shortest Distances from ${start}: [${dist.join(', ')}]`,
+        what: `All reachable vertices settled. Final dist[] = [${dist.join(', ')}].`,
+        changing: 'pq = []', why: 'Priority queue is empty.', next: 'Complete.',
+        nodes, edges, visitedNodes: [...visited],
+        variables: { src: start, finalDist: `[${dist.join(', ')}]` }
+      });
       return tb.build({
-        examples: [{ label: 'Source 0', input: '0', expected: 'dist=[0,3,2,5,10,7]' }],
+        examples: [
+          { label: 'Source 0', input: '0', expected: 'dist=[0,3,2,5,10,7]' },
+          { label: 'Source 2', input: '2', expected: 'dist from node 2' }
+        ],
         randomGenerator: () => String(Math.floor(Math.random() * 6))
       });
     }
@@ -399,7 +434,14 @@
     ];
     const adj = Array.from({ length: 6 }, () => []);
     edges.forEach(e => { adj[e.from].push(e.to); adj[e.to].push(e.from); });
-    const start = Math.max(0, Math.min(5, parseInt((customRaw || '0').replace(/\D/g, ''), 10) || 0));
+    let start = 0;
+    if (customRaw && customRaw.trim()) {
+      const parsedStart = Number(customRaw.trim());
+      if (!Number.isInteger(parsedStart) || parsedStart < 0 || parsedStart > 5) {
+        return { error: 'Enter a valid start vertex from 0 to 5.' };
+      }
+      start = parsedStart;
+    }
 
     const tb = new TraceBuilder({
       pattern: isDfs ? 'Graph DFS Traversal' : 'Graph BFS Traversal',
@@ -445,18 +487,30 @@
     } else {
       const q = [start];
       visited.push(start);
+      tb.addStep({
+        activeLine: 1, operation: 'INIT',
+        title: `Enqueue Start Vertex ${start}`,
+        what: `Initialize queue = [${start}] and mark ${start} visited.`,
+        changing: `queue = [${start}], visited = [${start}]`,
+        why: 'Marking visited on enqueue prevents duplicate queue entries.',
+        next: `Dequeue ${start} and explore its neighbors.`,
+        nodes, edges, activeNode: start, visitedNodes: [...visited], queue: [...q],
+        variables: { src: start, queue: `[${q.join(', ')}]`, visited: `[${visited.join(', ')}]` }
+      });
       while (q.length) {
         const u = q.shift();
+        const newlyAdded = [];
         for (const v of adj[u]) {
           if (!visited.includes(v)) {
             visited.push(v);
             q.push(v);
+            newlyAdded.push(v);
           }
         }
         tb.addStep({
-          activeLine: 3, operation: 'VISIT', title: `BFS Visit Vertex ${u}`,
-          what: `Dequeue ${u}; enqueue newly discovered neighbors.`,
-          changing: `active = ${u}`, why: 'BFS visits nodes in increasing hop distance from source.',
+          activeLine: newlyAdded.length ? 5 : 3, operation: 'VISIT', title: `Dequeue ${u}${newlyAdded.length ? ` & Enqueue [${newlyAdded.join(', ')}]` : ''}`,
+          what: `Dequeue vertex ${u}; ${newlyAdded.length ? `discover & enqueue [${newlyAdded.join(', ')}].` : 'all neighbors already visited.'}`,
+          changing: `active = ${u}`, why: 'BFS visits vertices in increasing hop distance from source.',
           next: q.length ? `Dequeue ${q[0]}.` : 'All reachable vertices visited.',
           nodes, edges, activeNode: u, visitedNodes: [...visited], queue: [...q],
           variables: { current: u, queue: `[${q.join(', ')}]`, visited: `[${visited.join(', ')}]` }
@@ -472,15 +526,25 @@
     });
   }
 
-  // 12. Dynamic Programming (Fibonacci, 0/1 Knapsack, LCS, LIS / House Robber)
+  // 12. Dynamic Programming (Fibonacci, House Robber, Coin Change, Word Break, 0/1 Knapsack, LCS, LIS)
   function traceDp(problem, customRaw) {
     const id = problem.id;
     const isFib = id === 'dp_1' || id === 'dp_2';
+    const isRobber = id === 'dp_3';
+    const isCoinChange = id === 'dp_6';
+    const isWordBreak = id === 'dp_14';
     const isKnapsack = id === 'dp_4' || id === 'dp_5' || id === 'dp_7' || id === 'dp_8';
     const isLcs = id === 'dp_9' || id === 'dp_11' || id === 'dp_12';
 
     if (isFib) {
-      const n = Math.max(2, Math.min(10, parseInt((customRaw || '6').replace(/\D/g, ''), 10) || 6));
+      let n = 6;
+      if (customRaw && customRaw.trim()) {
+        const parsedN = Number(customRaw.trim());
+        if (!Number.isInteger(parsedN) || parsedN < 2 || parsedN > 10) {
+          return { error: 'Enter an integer N between 2 and 10.' };
+        }
+        n = parsedN;
+      }
       const tb = new TraceBuilder({
         pattern: '1D DP Tabulation (Fibonacci)',
         visualKind: 'array',
@@ -515,15 +579,195 @@
           what: `Compute dp[${i}] = ${dp[i - 1]} + ${dp[i - 2]} = ${dp[i]}.`,
           changing: `dp[${i}] = ${dp[i]}`,
           why: 'Reuses already cached subproblems in O(1) instead of recursing.',
-          next: i < n ? `Compute dp[${i + 1}].` : `Final answer F(${n}) = ${dp[n]}.`,
+          next: i < n ? `Compute dp[${i + 1}].` : `Return F(${n}) = ${dp[n]}.`,
           arrayState: dp, activeIndices: [i], comparingIndices: [i - 1, i - 2],
           variables: { i, 'dp[i-1]': dp[i - 1], 'dp[i-2]': dp[i - 2], 'dp[i]': dp[i] }
         });
       }
+      tb.addStep({
+        activeLine: 5, operation: 'DONE',
+        title: `Result F(${n}) = ${dp[n]}`,
+        what: `Return dp[${n}] = ${dp[n]}.`,
+        changing: `result = ${dp[n]}`, why: 'All bottom-up states computed.', next: 'Done.',
+        arrayState: dp, matchedIndices: [n], variables: { n, result: dp[n] }
+      });
       return tb.build({
         examples: [{ label: 'N = 6', input: '6', expected: '8' }, { label: 'N = 8', input: '8', expected: '21' }],
         randomGenerator: () => String(Math.floor(Math.random() * 6) + 4)
       });
+    }
+
+    if (isRobber) {
+      const defaultArr = [2, 7, 9, 3, 1];
+      const nums = customRaw ? parseIntArray(customRaw, null) : [...defaultArr];
+      if (!nums || !nums.length) return { error: 'Enter house values like 2, 7, 9, 3, 1' };
+      const dp = Array(nums.length).fill(0);
+      const tb = new TraceBuilder({
+        pattern: '1D DP (House Robber)',
+        visualKind: 'array',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(N) -> O(1)',
+        spaceNote: 'Cannot rob two adjacent houses: dp[i] = max(dp[i-1], nums[i] + dp[i-2]).',
+        defaultInput: defaultArr.join(', '),
+        inputPlaceholder: '2, 7, 9, 3, 1',
+        inputHint: 'House stash values',
+        pseudocode: [
+          'dp[0] = nums[0]',
+          'dp[1] = max(nums[0], nums[1])',
+          'for i = 2 to n - 1:',
+          '  dp[i] = max(dp[i-1], nums[i] + dp[i-2])',
+          'return dp[n - 1]'
+        ]
+      });
+      dp[0] = nums[0];
+      tb.addStep({
+        activeLine: 1, operation: 'INIT', title: `Base dp[0] = ${dp[0]}`,
+        what: `With 1 house, max loot is ${dp[0]}.`, changing: `dp[0] = ${dp[0]}`,
+        why: 'Single house has no adjacency conflict.', next: 'Evaluate remaining houses.',
+        arrayState: nums, dpArray: dp, activeIndices: [0], variables: { i: 0, 'dp[0]': dp[0] }
+      });
+      if (nums.length > 1) {
+        dp[1] = Math.max(nums[0], nums[1]);
+        tb.addStep({
+          activeLine: 2, operation: 'DP_UPDATE', countComparison: true,
+          title: `Base dp[1] = max(${nums[0]}, ${nums[1]}) = ${dp[1]}`,
+          what: `Choose richer of first two houses -> ${dp[1]}.`, changing: `dp[1] = ${dp[1]}`,
+          why: 'Cannot rob both house 0 and house 1.', next: 'Run DP recurrence from i=2.',
+          arrayState: nums, dpArray: dp, activeIndices: [1], variables: { i: 1, 'dp[1]': dp[1] }
+        });
+      }
+      for (let i = 2; i < nums.length; i++) {
+        const skip = dp[i - 1], rob = nums[i] + dp[i - 2];
+        dp[i] = Math.max(skip, rob);
+        tb.addStep({
+          activeLine: 4, operation: 'DP_UPDATE', countComparison: true,
+          title: `House ${i} ($${nums[i]}): max(skip=${skip}, rob=${rob}) = ${dp[i]}`,
+          what: rob > skip ? `Rob house ${i} (+dp[${i - 2}]) for $${rob}.` : `Skip house ${i} and keep dp[${i - 1}] = $${skip}.`,
+          changing: `dp[${i}] = ${dp[i]}`, why: 'Enforces non-adjacent selection constraint.',
+          next: i + 1 < nums.length ? 'Check next house.' : `Max loot = ${dp[i]}.`,
+          arrayState: nums, dpArray: dp, activeIndices: [i], variables: { i, skip, rob, best: dp[i] }
+        });
+      }
+      tb.addStep({
+        activeLine: 5, operation: 'DONE', title: `Max Loot = ${dp[nums.length - 1]}`,
+        what: `Optimal total loot is ${dp[nums.length - 1]}.`, changing: `result = ${dp[nums.length - 1]}`,
+        why: 'dp[n-1] captures optimal decision across all houses.', next: 'Done.',
+        arrayState: nums, dpArray: dp, matchedIndices: [nums.length - 1], variables: { result: dp[nums.length - 1] }
+      });
+      return tb.build({
+        examples: [{ label: '[2,7,9,3,1]', input: '2, 7, 9, 3, 1', expected: '12 (2+9+1)' }],
+        randomGenerator: () => randomIntArray(5, 1, 12).join(', ')
+      });
+    }
+
+    if (isCoinChange) {
+      const parsed = parseArrayAndTarget(customRaw || '1, 2, 5 | 6', [1, 2, 5], 6);
+      if (parsed.error) return { error: parsed.error };
+      const coins = parsed.arr.filter(c => c > 0);
+      const amount = Math.max(1, Math.min(12, parsed.target || 6));
+      if (!coins.length) return { error: 'Enter positive coin values like 1, 2, 5 | 6' };
+      const dp = Array(amount + 1).fill(Infinity);
+      dp[0] = 0;
+      const tb = new TraceBuilder({
+        pattern: '1D DP (Coin Change Min Coins)',
+        visualKind: 'array',
+        timeComplexity: 'O(Amount x Coins)',
+        spaceComplexity: 'O(Amount)',
+        spaceNote: 'dp[a] stores minimum coins needed to sum to amount a.',
+        defaultInput: `${coins.join(', ')} | ${amount}`,
+        inputPlaceholder: '1, 2, 5 | 6',
+        inputHint: 'Coins | target amount (1..12)',
+        pseudocode: [
+          'dp = [INF] * (amount + 1); dp[0] = 0',
+          'for a = 1 to amount:',
+          '  for c in coins:',
+          '    if a - c >= 0: dp[a] = min(dp[a], 1 + dp[a - c])',
+          'return dp[amount]'
+        ]
+      });
+      tb.addStep({
+        activeLine: 1, operation: 'INIT', title: 'Initialize dp[0] = 0',
+        what: `Amount 0 needs 0 coins; all amounts 1..${amount} start at ∞.`,
+        changing: 'dp[0] = 0', why: 'Base state for building larger amounts.',
+        next: 'Compute min coins for amounts 1..amount.',
+        arrayState: coins, dpArray: dp.map(v => (v === Infinity ? '∞' : v)), activeIndices: [0],
+        variables: { coins: coins.join(', '), amount }
+      });
+      for (let a = 1; a <= amount; a++) {
+        for (const c of coins) {
+          if (a - c >= 0 && dp[a - c] + 1 < dp[a]) dp[a] = dp[a - c] + 1;
+        }
+        tb.addStep({
+          activeLine: 4, operation: 'DP_UPDATE', countComparison: true,
+          title: `Amount ${a} -> Min Coins = ${dp[a] === Infinity ? '∞' : dp[a]}`,
+          what: `Evaluated transitions dp[${a} - coin] + 1 -> dp[${a}] = ${dp[a] === Infinity ? '∞' : dp[a]}.`,
+          changing: `dp[${a}] = ${dp[a] === Infinity ? '∞' : dp[a]}`,
+          why: 'Optimal substructure combines 1 coin with an optimal smaller amount.',
+          next: a < amount ? `Evaluate amount ${a + 1}.` : `Answer = ${dp[amount] === Infinity ? -1 : dp[amount]}.`,
+          arrayState: coins, dpArray: dp.map(v => (v === Infinity ? '∞' : v)), activeIndices: [a],
+          variables: { a, best: dp[a] === Infinity ? '∞' : dp[a] }
+        });
+      }
+      const res = dp[amount] === Infinity ? -1 : dp[amount];
+      tb.addStep({
+        activeLine: 5, operation: res === -1 ? 'DONE' : 'FOUND',
+        title: `Coin Change Result = ${res}`,
+        what: `Minimum coins for amount ${amount} is ${res}.`, changing: `result = ${res}`,
+        why: 'DP table solved.', next: 'Done.',
+        arrayState: coins, dpArray: dp.map(v => (v === Infinity ? '∞' : v)), matchedIndices: res === -1 ? [] : [amount],
+        variables: { amount, result: res }
+      });
+      return tb.build({
+        examples: [{ label: 'Coins [1,2,5] | 6', input: '1, 2, 5 | 6', expected: '2 (5+1)' }],
+        randomGenerator: () => '1, 3, 4 | 6'
+      });
+    }
+
+    if (isWordBreak) {
+      const s = 'leetcode';
+      const dict = ['leet', 'code'];
+      const n = s.length;
+      const dp = Array(n + 1).fill(false);
+      dp[0] = true;
+      const tb = new TraceBuilder({
+        pattern: '1D String Partition DP (Word Break)',
+        visualKind: 'array',
+        timeComplexity: 'O(N²)',
+        spaceComplexity: 'O(N)',
+        spaceNote: 'dp[i] is true if s[0..i) can be segmented into dictionary words.',
+        defaultInput: `${s} | ${dict.join(', ')}`,
+        inputPlaceholder: 'leetcode | leet, code',
+        inputHint: 'String | dictionary words',
+        pseudocode: [
+          'dp = [False] * (n + 1); dp[0] = True',
+          'for i = 1 to n:',
+          '  for j = 0 to i - 1:',
+          '    if dp[j] and s[j:i] in wordSet: dp[i] = True',
+          'return dp[n]'
+        ]
+      });
+      for (let i = 1; i <= n; i++) {
+        let matchedWord = null;
+        for (let j = 0; j < i; j++) {
+          const sub = s.slice(j, i);
+          if (dp[j] && dict.includes(sub)) {
+            dp[i] = true;
+            matchedWord = sub;
+            break;
+          }
+        }
+        tb.addStep({
+          activeLine: 4, operation: matchedWord ? 'FOUND' : 'COMPARE', countComparison: true,
+          title: matchedWord ? `Prefix "${s.slice(0, i)}" Valid via "${matchedWord}"` : `Prefix "${s.slice(0, i)}" Not Complete`,
+          what: matchedWord ? `dp[${i - matchedWord.length}] is True and "${matchedWord}" is in dict -> dp[${i}] = True.` : `No dictionary word ends cleanly at index ${i}.`,
+          changing: `dp[${i}] = ${dp[i]}`, why: 'Checks all valid split points j < i.',
+          next: i < n ? 'Advance prefix end i.' : `Result = ${dp[n]}.`,
+          arrayState: s.split(''), dpArray: dp.map(v => (v ? 'T' : 'F')),
+          matchedIndices: matchedWord ? [i - 1] : [], activeIndices: [i],
+          variables: { i, prefix: s.slice(0, i), wordFound: matchedWord || '-', dpI: dp[i] }
+        });
+      }
+      return tb.build({ examples: [{ label: 'leetcode | leet,code', input: 'leetcode | leet, code', expected: 'true' }] });
     }
 
     if (isLcs) {
@@ -591,18 +835,27 @@
     }
 
     if (isKnapsack) {
-      const weights = [1, 3, 4], values = [15, 20, 30], W = 4;
+      let weights = [1, 3, 4], values = [15, 20, 30], W = 4;
+      if (customRaw && !customRaw.includes('weights=')) {
+        const parsed = parseArrayAndTarget(customRaw, weights, 4);
+        if (parsed.error) return { error: parsed.error };
+        weights = parsed.arr.map(x => Math.max(1, Math.min(8, Math.abs(x)))).slice(0, 5);
+        W = Math.max(1, Math.min(8, parsed.target || 4));
+        values = weights.map((wt, idx) => wt * 10 + (idx + 1) * 5);
+      }
       const n = weights.length;
       const dp = Array.from({ length: n + 1 }, () => Array(W + 1).fill(0));
+      const rowLabels = ['0 items', ...weights.map((wt, idx) => `#${idx + 1}(w${wt},$${values[idx]})`)];
+      const colLabels = Array.from({ length: W + 1 }, (_, k) => `W=${k}`);
       const tb = new TraceBuilder({
         pattern: '2D DP Table (0/1 Knapsack)',
         visualKind: 'dp-table',
         timeComplexity: 'O(N x W)',
         spaceComplexity: 'O(N x W)',
         spaceNote: 'dp[i][w] = max value using first i items with capacity w.',
-        defaultInput: 'weights=[1,3,4], values=[15,20,30], W=4',
-        inputPlaceholder: 'weights=[1,3,4], values=[15,20,30], W=4',
-        inputHint: 'Classic 0/1 Knapsack instance',
+        defaultInput: `${weights.join(', ')} | ${W}`,
+        inputPlaceholder: '1, 3, 4 | 4',
+        inputHint: 'Item weights | Max Capacity W (1..8)',
         pseudocode: [
           'for i = 1 to n:',
           '  for w = 0 to W:',
@@ -610,6 +863,14 @@
           '    take = (wt[i-1] <= w) ? val[i-1] + dp[i-1][w - wt[i-1]] : 0',
           '    dp[i][w] = max(skip, take)'
         ]
+      });
+      tb.addStep({
+        activeLine: 1, operation: 'INIT', title: 'Initialize 0/1 Knapsack Table',
+        what: `With 0 items or capacity 0, maximum value is 0 (Capacity W=${W}).`,
+        changing: 'dp[0][*] = 0', why: 'Base cases anchor all bottom-up transitions.',
+        next: 'Evaluate items row by row.',
+        dpTable: dp, dpRowLabels: rowLabels, dpColLabels: colLabels,
+        variables: { n, W, values: `[${values.join(', ')}]` }
       });
       for (let i = 1; i <= n; i++) {
         for (let w = 1; w <= W; w++) {
@@ -626,16 +887,19 @@
             changing: `dp[${i}][${w}] = ${dp[i][w]}`,
             why: 'Each item is either included once or excluded.',
             next: 'Advance capacity w.',
-            dpTable: dp,
-            dpRowLabels: ['0 items', ...weights.map((wt, idx) => `#${idx + 1}(w${wt},$${values[idx]})`)],
-            dpColLabels: Array.from({ length: W + 1 }, (_, k) => `W=${k}`),
+            dpTable: dp, dpRowLabels: rowLabels, dpColLabels: colLabels,
             dpActiveCell: [i, w],
             dpDeps: canTake ? [[i - 1, w], [i - 1, w - weights[i - 1]]] : [[i - 1, w]],
             variables: { i, w, skip, take, best: dp[i][w] }
           });
         }
       }
-      return tb.build({ examples: [{ label: 'Capacity W=4', input: 'weights=[1,3,4], values=[15,20,30], W=4', expected: '35' }] });
+      return tb.build({
+        examples: [
+          { label: '[1,3,4] | W=4', input: '1, 3, 4 | 4', expected: '35' },
+          { label: '[2,3,4] | W=5', input: '2, 3, 4 | 5', expected: '65' }
+        ]
+      });
     }
 
     // 1D DP: LIS (default for other DP problems)
@@ -660,6 +924,13 @@
         'return max(dp)'
       ]
     });
+    tb.addStep({
+      activeLine: 1, operation: 'INIT', title: 'Initialize dp = [1, ..., 1]',
+      what: 'Every element alone forms an increasing subsequence of length 1.',
+      changing: `dp = [${dp.join(', ')}]`, why: 'Base LIS length at any index is 1.',
+      next: 'Compare pairs (j < i) to extend subsequences.',
+      arrayState: nums, dpArray: dp, variables: { dp: `[${dp.join(', ')}]`, bestLIS: 1 }
+    });
     for (let i = 1; i < nums.length; i++) {
       for (let j = 0; j < i; j++) {
         const inc = nums[j] < nums[i];
@@ -671,32 +942,117 @@
           changing: `dp[${i}] = ${dp[i]}`,
           why: 'Increasing subsequence requires strictly larger tail.',
           next: 'Check next j or advance i.',
-          arrayState: nums, comparingIndices: [j, i], pointerPositions: { j, i },
+          arrayState: nums, dpArray: dp, comparingIndices: [j, i], activeIndices: [i], pointerPositions: { j, i },
           variables: { i, j, dp: `[${dp.join(', ')}]`, bestLIS: Math.max(...dp) }
         });
       }
     }
+    const maxLis = Math.max(...dp);
+    tb.addStep({
+      activeLine: 5, operation: 'DONE', title: `Longest Increasing Subsequence = ${maxLis}`,
+      what: `Maximum value in dp[] is ${maxLis}.`, changing: `result = ${maxLis}`,
+      why: 'dp[i] checked all valid prior endings j < i.', next: 'Done.',
+      arrayState: nums, dpArray: dp, matchedIndices: dp.map((v, idx) => (v === maxLis ? idx : -1)).filter(x => x >= 0),
+      variables: { bestLIS: maxLis }
+    });
     return tb.build({
       examples: [{ label: '[10,9,2,5,3,7,101,18]', input: '10, 9, 2, 5, 3, 7, 101, 18', expected: '4' }],
       randomGenerator: () => randomIntArray(7, 1, 30).join(', ')
     });
   }
 
-  // 13. Backtracking & Grid Tracer (N-Queens / Subsets Recursion Tree)
+  // 13. Backtracking & Grid Tracer (Islands Flood-Fill, N-Queens, Permutations, Valid Parentheses, Power Set)
   function traceBacktracking(problem, customRaw) {
-    const isGrid = problem.visualizationType === 'grid' || problem.id === 'rec_5' || problem.id === 'graph_7';
+    const id = problem.id || '';
+    const isFloodFill = id === 'graph_7' || id === 'rec_6';
+    const isGrid = !isFloodFill && (problem.visualizationType === 'grid' || id === 'rec_5' || id === 'rec_7' || id === 'rec_8');
+    const isPerm = id === 'rec_2';
+    const isParens = id === 'rec_4';
+
+    if (isFloodFill) {
+      const grid = [
+        ['1', '1', '0', '0'],
+        ['1', '1', '0', '0'],
+        ['0', '0', '1', '0'],
+        ['0', '0', '0', '1']
+      ];
+      const tb = new TraceBuilder({
+        pattern: 'Grid DFS Flood Fill (Connected Components)',
+        visualKind: 'grid',
+        timeComplexity: 'O(R x C)',
+        spaceComplexity: 'O(R x C)',
+        spaceNote: 'DFS sinks each visited land cell ("1" -> "V") so islands are counted once.',
+        defaultInput: '4x4 Island Grid',
+        inputPlaceholder: '4x4 Island Grid',
+        inputHint: 'Pre-configured 4x4 grid (1=Land, 0=Water)',
+        pseudocode: [
+          'islands = 0',
+          'for r, c in grid:',
+          '  if grid[r][c] == "1":',
+          '    islands += 1',
+          '    dfsFloodFill(r, c) // mark "V"'
+        ]
+      });
+      let islands = 0;
+      const seenCells = [];
+      function dfsGrid(r, c, depth) {
+        if (r < 0 || c < 0 || r >= 4 || c >= 4 || grid[r][c] !== '1') return;
+        grid[r][c] = 'V';
+        seenCells.push([r, c]);
+        tb.addStep({
+          activeLine: 5, operation: 'VISIT', recursionDepth: depth,
+          title: `Flood Fill Cell (${r}, ${c}) [Island #${islands}]`,
+          what: `Mark connected land cell (${r}, ${c}) as visited ('V').`,
+          changing: `grid[${r}][${c}] = 'V'`,
+          why: 'Prevents recounting the same connected island.',
+          next: 'Explore 4-directional neighbors.',
+          gridState: grid, gridActive: [r, c], gridHighlight: [...seenCells],
+          variables: { islands, row: r, col: c }
+        });
+        dfsGrid(r + 1, c, depth + 1);
+        dfsGrid(r - 1, c, depth + 1);
+        dfsGrid(r, c + 1, depth + 1);
+        dfsGrid(r, c - 1, depth + 1);
+      }
+      for (let r = 0; r < 4; r++) {
+        for (let c = 0; c < 4; c++) {
+          if (grid[r][c] === '1') {
+            islands++;
+            tb.addStep({
+              activeLine: 4, operation: 'FOUND',
+              title: `Discovered New Island #${islands} at (${r}, ${c})`,
+              what: `Found unvisited '1' at (${r}, ${c}); increment islands = ${islands}.`,
+              changing: `islands = ${islands}`, why: 'Each DFS covers one complete island.',
+              next: `Flood fill from (${r}, ${c}).`,
+              gridState: grid, gridActive: [r, c], gridHighlight: [...seenCells],
+              variables: { islands, start: `(${r},${c})` }
+            });
+            dfsGrid(r, c, 1);
+          }
+        }
+      }
+      return tb.build({ examples: [{ label: '4x4 Grid (3 Islands)', input: '4x4 Island Grid', expected: '3' }] });
+    }
+
     if (isGrid) {
-      const n = 4;
+      let n = 4;
+      if (customRaw && customRaw.trim() && customRaw.trim() !== 'N = 4') {
+        const parsedN = Number(customRaw.replace(/N\s*=\s*/i, '').trim());
+        if (!Number.isInteger(parsedN) || parsedN < 4 || parsedN > 6) {
+          return { error: 'Enter board size N between 4 and 6 (e.g. 4).' };
+        }
+        n = parsedN;
+      }
       const board = Array.from({ length: n }, () => Array(n).fill('.'));
       const tb = new TraceBuilder({
-        pattern: 'Backtracking (4-Queens State Space)',
+        pattern: `Backtracking (${n}-Queens State Space)`,
         visualKind: 'grid',
         timeComplexity: 'O(N!)',
         spaceComplexity: 'O(N²)',
         spaceNote: 'Recursion depth N + column/diagonal conflict sets.',
-        defaultInput: 'N = 4',
-        inputPlaceholder: 'N = 4',
-        inputHint: '4x4 N-Queens Board',
+        defaultInput: String(n),
+        inputPlaceholder: '4',
+        inputHint: 'Board size N (4..6)',
         pseudocode: [
           'solve(row):',
           '  if row == N: record solution!',
@@ -714,10 +1070,10 @@
           solved = true;
           tb.addStep({
             activeLine: 2, operation: 'FOUND', recursionDepth: r,
-            title: 'Valid 4-Queens Solution Found!',
-            what: 'All 4 queens placed with zero row, column, or diagonal conflicts.',
+            title: `Valid ${n}-Queens Solution Found!`,
+            what: `All ${n} queens placed with zero row, column, or diagonal conflicts.`,
             changing: 'Solution found', why: 'Reached row == N base case.', next: 'Done.',
-            gridState: board, variables: { row: r, queensPlaced: 4 }
+            gridState: board, variables: { row: r, queensPlaced: n }
           });
           return;
         }
@@ -751,7 +1107,122 @@
         }
       }
       solve(0);
-      return tb.build({ examples: [{ label: '4-Queens', input: 'N = 4', expected: 'Valid 4-Queen Board' }] });
+      return tb.build({ examples: [{ label: '4-Queens', input: '4', expected: 'Valid 4-Queen Board' }, { label: '5-Queens', input: '5', expected: 'Valid 5-Queen Board' }] });
+    }
+
+    if (isParens) {
+      let n = 2;
+      if (customRaw && customRaw.trim()) {
+        const pn = Number(customRaw.trim());
+        if (!Number.isInteger(pn) || pn < 1 || pn > 3) return { error: 'Enter pairs count N between 1 and 3.' };
+        n = pn;
+      }
+      const tb = new TraceBuilder({
+        pattern: 'Backtracking (Valid Parentheses Tree)',
+        visualKind: 'stack-queue',
+        timeComplexity: 'O(4^N / sqrt(N))',
+        spaceComplexity: 'O(N)',
+        spaceNote: 'Tracks open and close counts to prune invalid prefixes.',
+        defaultInput: String(n),
+        inputPlaceholder: '2',
+        inputHint: 'Pairs count N (1..3)',
+        pseudocode: [
+          'dfs(open, close, path):',
+          '  if len(path) == 2*n: res.append(path); return',
+          '  if open < n: dfs(open + 1, close, path + "(")',
+          '  if close < open: dfs(open, close + 1, path + ")")'
+        ]
+      });
+      const res = [];
+      function gen(open, close, cur, depth) {
+        if (cur.length === 2 * n) {
+          res.push(cur);
+          tb.addStep({
+            activeLine: 2, operation: 'FOUND', recursionDepth: depth,
+            title: `Valid Combo #${res.length}: "${cur}"`,
+            what: `Balanced string "${cur}" reached length ${2 * n}.`,
+            changing: `res += "${cur}"`, why: 'open == close == n.', next: 'Backtrack.',
+            stack: cur.split(''), variables: { open, close, path: cur, found: res.length }
+          });
+          return;
+        }
+        if (open < n) {
+          tb.addStep({
+            activeLine: 3, operation: 'PUSH', recursionDepth: depth + 1,
+            title: `Add '(' -> "${cur}("`,
+            what: `open (${open}) < n (${n}), so push '('.`, changing: `path = "${cur}("`,
+            why: 'More opening brackets remain available.', next: 'Recurse.',
+            stack: (cur + '(').split(''), token: '(', variables: { open: open + 1, close, path: cur + '(' }
+          });
+          gen(open + 1, close, cur + '(', depth + 1);
+        }
+        if (close < open) {
+          tb.addStep({
+            activeLine: 4, operation: 'PUSH', recursionDepth: depth + 1,
+            title: `Add ')' -> "${cur})"`,
+            what: `close (${close}) < open (${open}), so push ')'.`, changing: `path = "${cur})"`,
+            why: 'Maintains valid prefix balance invariant.', next: 'Recurse.',
+            stack: (cur + ')').split(''), token: ')', variables: { open, close: close + 1, path: cur + ')' }
+          });
+          gen(open, close + 1, cur + ')', depth + 1);
+        }
+      }
+      gen(0, 0, '', 0);
+      return tb.build({ examples: [{ label: 'N = 2', input: '2', expected: '["(())", "()()"]' }, { label: 'N = 3', input: '3', expected: '5 combos' }] });
+    }
+
+    if (isPerm) {
+      const defaultArr = [1, 2, 3];
+      const nums = customRaw ? parseIntArray(customRaw, null) : [...defaultArr];
+      if (!nums || !nums.length) return { error: 'Enter 2-3 integers like 1, 2, 3' };
+      const arr = nums.slice(0, 3);
+      const tb = new TraceBuilder({
+        pattern: 'Backtracking (In-Place Swap Permutations)',
+        visualKind: 'array',
+        timeComplexity: 'O(N · N!)',
+        spaceComplexity: 'O(N)',
+        spaceNote: 'Swaps elements in-place at recursion index i.',
+        defaultInput: arr.join(', '),
+        inputPlaceholder: '1, 2, 3',
+        inputHint: 'Up to 3 integers',
+        pseudocode: [
+          'permute(i):',
+          '  if i == n: record(nums); return',
+          '  for j = i to n - 1:',
+          '    swap(nums[i], nums[j]); permute(i + 1)',
+          '    swap(nums[i], nums[j]) // backtrack'
+        ]
+      });
+      const res = [];
+      function perm(i, depth) {
+        if (i === arr.length) {
+          res.push(`[${arr.join(',')}]`);
+          tb.addStep({
+            activeLine: 2, operation: 'FOUND', recursionDepth: depth,
+            title: `Recorded Permutation #${res.length}: [${arr.join(', ')}]`,
+            what: `Reached leaf with permutation [${arr.join(', ')}].`,
+            changing: `count = ${res.length}`, why: 'All indices fixed.', next: 'Backtrack.',
+            arrayState: arr, matchedIndices: arr.map((_, k) => k),
+            variables: { i, perm: `[${arr.join(', ')}]`, total: res.length }
+          });
+          return;
+        }
+        for (let j = i; j < arr.length; j++) {
+          let tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+          tb.addStep({
+            activeLine: 4, operation: 'SWAP', countSwap: i !== j, recursionDepth: depth + 1,
+            title: `Fix pos ${i} with idx ${j} -> [${arr.join(', ')}]`,
+            what: `Swap index ${i} and ${j}, then permute(${i + 1}).`,
+            changing: `swap(${i}, ${j})`, why: 'Generates all choices for slot i.', next: `Recurse to ${i + 1}.`,
+            arrayState: arr, swappedIndices: [i, j], pointerPositions: { i, j },
+            variables: { i, j, state: `[${arr.join(', ')}]` }
+          });
+          perm(i + 1, depth + 1);
+          tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+        }
+      }
+      perm(0, 0);
+      return tb.build({ examples: [{ label: '[1,2,3]', input: '1, 2, 3', expected: '6 permutations' }] });
     }
 
     // Power Set Backtracking Recursion
@@ -854,20 +1325,21 @@
         what: `Append ${x} to end of heap array (index ${i}).`,
         changing: `heap[${i}] = ${x}`, why: 'Complete binary tree grows level-by-level left to right.',
         next: i > 0 ? 'Sift up if heap invariant is violated.' : 'Root placed.',
-        heapArray: heap, activeIndices: [i], variables: { inserted: x, heapSize: heap.length }
+        heapArray: heap, activeNode: i, activeIndices: [i], variables: { inserted: x, heapSize: heap.length }
       });
       while (i > 0) {
         const p = Math.floor((i - 1) / 2);
         if (better(heap[i], heap[p])) {
-          const tmp = heap[i]; heap[i] = heap[p]; heap[p] = tmp;
+          const childVal = heap[i], parentVal = heap[p];
+          heap[i] = parentVal; heap[p] = childVal;
           tb.addStep({
             activeLine: 5, operation: 'SWAP', countComparison: true, countSwap: true,
-            title: `Sift-Up Swap: ${heap[p]} <-> ${heap[i]}`,
-            what: `${heap[p]} violates ${isMax ? 'max' : 'min'}-heap order with parent ${heap[i]}; swap them.`,
+            title: `Sift-Up Swap: ${childVal} <-> ${parentVal}`,
+            what: `${childVal} violates ${isMax ? 'max' : 'min'}-heap order with parent ${parentVal}; swap them.`,
             changing: `heap[${i}] <-> heap[${p}]`,
             why: 'Restores parent-child heap invariant upward.',
             next: p > 0 ? 'Check new parent.' : 'Heap property satisfied!',
-            heapArray: heap, swappedIndices: [i, p], variables: { childIdx: i, parentIdx: p, top: heap[0] }
+            heapArray: heap, activeNode: p, swappedIndices: [i, p], variables: { childIdx: i, parentIdx: p, top: heap[0] }
           });
           i = p;
         } else {
@@ -876,7 +1348,7 @@
             title: `Heap Invariant Satisfied at Index ${i}`,
             what: `${heap[p]} and ${heap[i]} obey ${isMax ? 'max' : 'min'}-heap order.`,
             changing: 'stop sift-up', why: 'No further upward swaps needed.', next: 'Insert next element.',
-            heapArray: heap, comparingIndices: [i, p], variables: { top: heap[0] }
+            heapArray: heap, activeNode: i, comparingIndices: [i, p], variables: { top: heap[0] }
           });
           break;
         }
@@ -888,29 +1360,37 @@
     });
   }
 
-  // 15. HashMap Insertion, Lookup & Collision Chaining
+  // 15. HashMap Insertion, Frequency Counting, Complement Lookup & Collision Chaining
   function traceHashMap(problem, customRaw) {
-    const defaultInput = '2, 7, 11, 15, 9 | 9';
-    const parsed = parseArrayAndTarget(customRaw || defaultInput, [2, 7, 11, 15, 9], 9);
+    const id = problem.id || '';
+    const isPairMode = id === 'hash_1' || id === 'hash_8' || id === 'arr_7';
+    const defaultInput = isPairMode ? '2, 7, 11, 15, 9 | 9' : '4, 9, 4, 2, 14, 9';
+    const parsed = parseArrayAndTarget(customRaw || defaultInput, isPairMode ? [2, 7, 11, 15, 9] : [4, 9, 4, 2, 14, 9], 9);
     if (parsed.error) return { error: parsed.error };
     const { arr, target } = parsed;
     const bucketCount = 5;
     const buckets = Array.from({ length: bucketCount }, () => []);
     const tb = new TraceBuilder({
-      pattern: 'HashMap & Collision Chaining',
+      pattern: isPairMode ? 'HashMap Complement Lookup & Chaining' : 'HashMap Frequency Map & Collision Chaining',
       visualKind: 'hashmap',
       timeComplexity: 'O(1) avg',
       spaceComplexity: 'O(N)',
       spaceNote: 'Hash table with separate chaining buckets (size 5).',
       defaultInput,
-      inputPlaceholder: '2, 7, 11, 15, 9 | 9',
-      inputHint: 'Keys to insert | lookup key',
-      pseudocode: [
+      inputPlaceholder: defaultInput,
+      inputHint: isPairMode ? 'Keys | target pair sum' : 'Comma-separated keys to hash & count',
+      pseudocode: isPairMode ? [
         'buckets = [[] for _ in range(5)]',
         'for i, key in enumerate(nums):',
         '  h = abs(key) % 5',
-        '  if (target - key) in table: FOUND!',
-        '  buckets[h].append((key, i)) // chain on collision'
+        '  if (target - key) in seen: return [seen[target-key], i]',
+        '  seen[key] = i; buckets[h].append((key, i))'
+      ] : [
+        'buckets = [[] for _ in range(5)], freq = {}',
+        'for key in nums:',
+        '  h = abs(key) % 5',
+        '  freq[key] = freq.get(key, 0) + 1',
+        '  upsert(buckets[h], (key, freq[key]))'
       ]
     });
 
@@ -919,44 +1399,74 @@
       what: `Create empty hash table with ${bucketCount} buckets; hash(k) = |k| % ${bucketCount}.`,
       changing: 'buckets = [[], [], [], [], []]',
       why: 'Separate chaining handles hash collisions cleanly inside each bucket.',
-      next: 'Insert keys and check complement lookups.',
-      hashBuckets: buckets, arrayState: arr, variables: { bucketCount, target }
+      next: isPairMode ? 'Insert keys and check complement lookups.' : 'Hash keys and track frequencies.',
+      hashBuckets: buckets, arrayState: arr, variables: isPairMode ? { bucketCount, target } : { bucketCount }
     });
 
-    const seen = new Map();
-    for (let i = 0; i < arr.length; i++) {
-      const k = arr[i];
-      const b = Math.abs(k) % bucketCount;
-      const comp = target - k;
-      const hit = seen.has(comp);
-      const hadCollision = buckets[b].length > 0;
-      buckets[b].push(`${k}->idx:${i}`);
-      seen.set(k, i);
-      tb.addStep({
-        activeLine: hit ? 4 : 5,
-        operation: hit ? 'FOUND' : 'INSERT',
-        countComparison: true,
-        title: hit ? `Complement ${comp} Found! Pair [${seen.get(comp)}, ${i}]`
-          : `Insert ${k} into Bucket ${b}${hadCollision ? ' (Collision Chained!)' : ''}`,
-        what: hit
-          ? `Lookup(${comp}) hit in O(1)! Pair is [${seen.get(comp)}, ${i}].`
-          : `hash(${k}) = ${b}. ${hadCollision ? 'Bucket non-empty -> append to chain.' : 'Store entry in bucket ' + b + '.'}`,
-        changing: `bucket[${b}] += ${k}`,
-        why: 'HashMap converts linear complement search into O(1) expected lookup.',
-        next: hit ? 'Pair found!' : 'Process next element.',
-        hashBuckets: buckets, activeBucket: b, arrayState: arr,
-        activeIndices: [i], matchedIndices: hit ? [seen.get(comp), i] : [],
-        variables: { key: k, bucket: b, complement: comp, collision: hadCollision }
-      });
-      if (hit) break;
+    if (isPairMode) {
+      const seen = new Map();
+      for (let i = 0; i < arr.length; i++) {
+        const k = arr[i];
+        const b = Math.abs(k) % bucketCount;
+        const comp = target - k;
+        const hit = seen.has(comp);
+        const matchIdx = hit ? seen.get(comp) : -1;
+        const hadCollision = buckets[b].length > 0;
+        buckets[b].push(`${k}->idx:${i}`);
+        seen.set(k, i);
+        tb.addStep({
+          activeLine: hit ? 4 : 5,
+          operation: hit ? 'FOUND' : 'INSERT',
+          countComparison: true,
+          title: hit ? `Complement ${comp} Found! Pair [${matchIdx}, ${i}]`
+            : `Insert ${k} into Bucket ${b}${hadCollision ? ' (Collision Chained!)' : ''}`,
+          what: hit
+            ? `Lookup(${comp}) hit at index ${matchIdx} in O(1)! Pair is [${matchIdx}, ${i}].`
+            : `hash(${k}) = ${b}. ${hadCollision ? 'Bucket non-empty -> append to chain.' : 'Store entry in bucket ' + b + '.'}`,
+          changing: `bucket[${b}] += ${k}`,
+          why: 'HashMap converts linear complement search into O(1) expected lookup.',
+          next: hit ? 'Pair found!' : 'Process next element.',
+          hashBuckets: buckets, activeBucket: b, arrayState: arr,
+          activeIndices: [i], matchedIndices: hit ? [matchIdx, i] : [],
+          variables: { key: k, bucket: b, complement: comp, collision: hadCollision }
+        });
+        if (hit) break;
+      }
+    } else {
+      const freq = new Map();
+      for (let i = 0; i < arr.length; i++) {
+        const k = arr[i];
+        const b = Math.abs(k) % bucketCount;
+        const nextCount = (freq.get(k) || 0) + 1;
+        freq.set(k, nextCount);
+        const existingPos = buckets[b].findIndex(entry => entry.startsWith(`${k}:`));
+        const hadCollision = existingPos === -1 && buckets[b].length > 0;
+        if (existingPos !== -1) buckets[b][existingPos] = `${k}:${nextCount}`;
+        else buckets[b].push(`${k}:${nextCount}`);
+        tb.addStep({
+          activeLine: existingPos !== -1 ? 4 : 5,
+          operation: 'INSERT',
+          countComparison: true,
+          title: `Hash ${k} -> Bucket ${b} (freq=${nextCount})${hadCollision ? ' [Collision]' : ''}`,
+          what: `hash(${k}) = ${b}. Update count freq[${k}] = ${nextCount}.${hadCollision ? ' Different key collided in bucket -> chained.' : ''}`,
+          changing: `freq[${k}] = ${nextCount}`,
+          why: 'Modulo hashing distributes keys into buckets; same keys update frequency.',
+          next: i + 1 < arr.length ? 'Hash next key.' : 'All keys hashed!',
+          hashBuckets: buckets, activeBucket: b, arrayState: arr, activeIndices: [i],
+          variables: { key: k, bucket: b, freq: nextCount, collision: hadCollision }
+        });
+      }
     }
 
     return tb.build({
-      examples: [
+      examples: isPairMode ? [
         { label: '[2,7,11,15] | 9', input: '2, 7, 11, 15 | 9', expected: 'Found [0,1]' },
-        { label: 'With Collisions', input: '3, 8, 13, 4 | 12', expected: 'Bucket 3 chains 3, 8, 13' }
+        { label: 'Duplicates [4,4] | 8', input: '4, 4, 9 | 8', expected: 'Found [0,1]' }
+      ] : [
+        { label: '[4,9,4,2,14,9]', input: '4, 9, 4, 2, 14, 9', expected: '4->2, 9->2, 2->1, 14->1' },
+        { label: 'With Collisions', input: '3, 8, 13, 4', expected: 'Bucket 3 chains 3, 8, 13' }
       ],
-      randomGenerator: () => `${randomIntArray(5, 1, 20).join(', ')} | 15`
+      randomGenerator: () => isPairMode ? `${randomIntArray(5, 1, 20).join(', ')} | 15` : randomIntArray(6, 1, 15).join(', ')
     });
   }
 
@@ -974,18 +1484,26 @@
     if (id === 'arr_8' || id === 'dp_15' || title.includes('kadane') || title.includes('maximum subarray')) {
       return linear.traceKadane(problem, customInput);
     }
-    if (problem.visualizationType === 'sliding-window' || pats.includes('sliding window')) {
+    if (id === 'arr_9') {
+      return linear.traceBuySellStock(problem, customInput);
+    }
+    if (id === 'gr_5') {
+      return linear.traceJumpGame(problem, customInput);
+    }
+    if (id === 'sq_12' || id === 'arr_15' || id === 'arr_16' || id === 'arr_1' || id === 'arr_5' || id === 'arr_11' || id === 'arr_13') {
+      return linear.traceArrayScan(problem, customInput);
+    }
+    if (id === 'arr_18' || id === 'arr_20' || problem.visualizationType === 'sliding-window' || pats.includes('sliding window')) {
       return linear.traceSlidingWindow(problem, customInput);
     }
-    if (sec === 'hashing' || pats.includes('hash')) {
-      if (pats.includes('prefix sum')) return linear.tracePrefixSum(problem, customInput);
-      return traceHashMap(problem, customInput);
+    if (sec === 'recursion-backtracking') {
+      return traceBacktracking(problem, customInput);
     }
-    if (sec === 'linked-lists' || id === 'arr_6') {
-      return linear.traceLinkedList(problem, customInput);
+    if (sec === 'dynamic-programming') {
+      return traceDp(problem, customInput);
     }
-    if (sec === 'stack-queue') {
-      return linear.traceStackQueue(problem, customInput);
+    if (sec === 'heap-priority-queue' || id === 'ss_9' || id === 'gr_8') {
+      return traceHeap(problem, customInput);
     }
     if (sec === 'trees-bst') {
       return traceTree(problem, customInput);
@@ -994,29 +1512,29 @@
       if (id === 'graph_7') return traceBacktracking(problem, customInput);
       return traceGraph(problem, customInput);
     }
-    if (sec === 'heap-priority-queue' || id === 'ss_9' || id === 'gr_8') {
-      return traceHeap(problem, customInput);
+    if (sec === 'linked-lists') {
+      return linear.traceLinkedList(problem, customInput);
     }
-    if (sec === 'recursion-backtracking') {
-      return traceBacktracking(problem, customInput);
+    if (sec === 'stack-queue') {
+      return linear.traceStackQueue(problem, customInput);
     }
-    if (sec === 'dynamic-programming') {
-      return traceDp(problem, customInput);
+    if (sec === 'hashing' || id === 'arr_6' || pats.includes('hash')) {
+      if (pats.includes('prefix sum')) return linear.tracePrefixSum(problem, customInput);
+      return traceHashMap(problem, customInput);
     }
     if (sec === 'searching-sorting') {
       if (pats.includes('binary search') || title.includes('binary search') || title.includes('rotated') || title.includes('peak') || title.includes('square root') || title.includes('occurrence')) {
         return linear.traceBinarySearch(problem, customInput);
       }
+      if (id === 'ss_10' || id === 'ss_12') return linear.traceArrayScan(problem, customInput);
       return linear.traceSorting(problem, customInput);
     }
     if (sec === 'greedy' || sec === 'arrays-strings') {
-      if (title.includes('reverse') || title.includes('zero') || title.includes('duplicate') || title.includes('palindrome')) {
+      if (title.includes('reverse') || title.includes('zero') || title.includes('duplicate')) {
         return linear.traceTwoPointerArray(problem, customInput);
       }
-      if (pats.includes('two pointer') || pats.includes('greedy') || pats.includes('prefix')) {
-        return linear.traceTwoSum(problem, customInput);
-      }
-      return linear.traceTwoPointerArray(problem, customInput);
+      if (id === 'arr_10') return linear.traceSorting(problem, customInput);
+      return linear.traceArrayScan(problem, customInput);
     }
 
     return {

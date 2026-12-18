@@ -64,6 +64,8 @@
         visitedNodes: cfg.visitedNodes ? [...cfg.visitedNodes] : [],
         activeNode: cfg.activeNode !== undefined ? cfg.activeNode : null,
         dpTable: cfg.dpTable ? cfg.dpTable.map(r => (Array.isArray(r) ? [...r] : r)) : null,
+        dpArray: cfg.dpArray ? [...cfg.dpArray] : null,
+        reversedUntil: cfg.reversedUntil !== undefined ? cfg.reversedUntil : undefined,
         dpRowLabels: cfg.dpRowLabels || null,
         dpColLabels: cfg.dpColLabels || null,
         dpActiveCell: cfg.dpActiveCell || null,

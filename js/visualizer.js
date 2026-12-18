@@ -380,6 +380,13 @@ class AlgorithmVisualizer {
   }
 
   renderArray(canvas, step) {
+    canvas.innerHTML = `
+      ${step.arrayState ? this.renderInlineArray(step) : ''}
+      ${step.dpArray ? this.renderInlineDpRow(step) : ''}
+    `;
+  }
+
+  renderInlineArray(step) {
     const items = step.arrayState || [];
     const ptrs = step.pointerPositions || {};
     const ptrMap = {};
@@ -389,7 +396,7 @@ class AlgorithmVisualizer {
     });
     const win = step.windowRange;
 
-    canvas.innerHTML = `
+    return `
       ${win ? `<div class="vis-window-meta"><span>Window: <code>[${win[0]}..${win[1]}]</code></span><span>Length: <strong>${Math.max(0, win[1] - win[0] + 1)}</strong></span></div>` : ''}
       <div class="vis-array-container">
         ${items.map((val, idx) => {
@@ -416,6 +423,23 @@ class AlgorithmVisualizer {
     `;
   }
 
+  renderInlineDpRow(step) {
+    const dp = step.dpArray || [];
+    return `
+      <div style="margin-top:0.65rem; width:100%;">
+        <div class="vis-info-label" style="text-align:center;">DP State Array</div>
+        <div class="vis-array-container" style="padding:0.25rem 0;">
+          ${dp.map((val, idx) => {
+            const isMatch = step.matchedIndices.includes(idx);
+            const isAct = step.activeIndices.includes(idx);
+            const cls = isMatch ? 'matched' : (isAct ? 'active-element' : '');
+            return `<div class="vis-array-col"><div class="vis-array-box ${cls}" style="width:42px;height:38px;font-size:0.84rem;">${this.esc(String(val))}</div><div class="vis-index-marker">dp[${idx}]</div></div>`;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  }
+
   renderLinkedList(canvas, step) {
     const nodes = step.nodes || [];
     const ptrs = step.pointerPositions || {};
@@ -425,19 +449,35 @@ class AlgorithmVisualizer {
       ptrMap[idx].push(k);
     });
 
+    const revUntil = step.reversedUntil;
     canvas.innerHTML = `
       <div class="vis-linked-list-container">
+        ${revUntil !== undefined && revUntil >= 0 ? '<div class="vis-arrow" style="color:#10b981; margin-right:0.2rem;">null ←</div>' : ''}
         ${nodes.map((val, idx) => {
           const tags = ptrMap[idx] || [];
           const isMatched = step.matchedIndices.includes(idx);
           const isActive = step.activeIndices.includes(idx);
+          let edgeHtml = '';
+          if (idx < nodes.length - 1) {
+            if (revUntil !== undefined && idx < revUntil) {
+              edgeHtml = '<div class="vis-arrow" style="color:#10b981;">←</div>';
+            } else if (revUntil !== undefined && idx === revUntil) {
+              edgeHtml = '<div class="vis-arrow" style="color:#f59e0b;">∥</div>';
+            } else {
+              edgeHtml = '<div class="vis-arrow">→</div>';
+            }
+          } else {
+            edgeHtml = step.cycleTo >= 0
+              ? `<div class="vis-arrow" style="color:#a855f7;">↺ #${step.cycleTo}</div>`
+              : '<div class="vis-arrow" style="color:#64748b;">→ null</div>';
+          }
           return `
             <div class="vis-node-group">
               <div class="vis-pointer-marker top">
                 ${tags.map(t => `<span class="pointer-tag ${t === 'S' || t === 'prev' ? 'slow' : 'fast'}">${this.esc(t)}</span>`).join('')}
               </div>
               <div class="vis-ll-node ${isMatched ? 'collision' : ''}" style="${isActive && !isMatched ? 'border-color:#38bdf8;' : ''}">${this.esc(String(val))}</div>
-              ${idx < nodes.length - 1 ? '<div class="vis-arrow">→</div>' : (step.cycleTo >= 0 ? `<div class="vis-arrow" style="color:#a855f7;">↺ #${step.cycleTo}</div>` : '<div class="vis-arrow" style="color:#64748b;">→ null</div>')}
+              ${edgeHtml}
             </div>
           `;
         }).join('')}
@@ -520,22 +560,43 @@ class AlgorithmVisualizer {
     const edges = step.edges || [];
     const byId = Object.fromEntries(nodes.map(n => [n.id, n]));
     const visitedSet = new Set(step.visitedNodes || []);
+    const swappedSet = new Set(step.swappedIndices || []);
+    const comparingSet = new Set(step.comparingIndices || []);
+    const matchedSet = new Set(step.matchedIndices || []);
 
     const svgEdges = edges.map(e => {
       const a = byId[e.from], b = byId[e.to];
       if (!a || !b) return '';
+      let x1 = a.x, y1 = a.y, x2 = b.x, y2 = b.y;
+      if (e.directed) {
+        const dx = b.x - a.x, dy = b.y - a.y;
+        const len = Math.hypot(dx, dy) || 1;
+        const pad = 23;
+        x1 = Math.round(a.x + (dx / len) * 20);
+        y1 = Math.round(a.y + (dy / len) * 20);
+        x2 = Math.round(b.x - (dx / len) * pad);
+        y2 = Math.round(b.y - (dy / len) * pad);
+      }
       const mx = Math.round((a.x + b.x) / 2), my = Math.round((a.y + b.y) / 2) - 6;
       return `
-        <line class="vis-svg-edge" x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" />
+        <line class="vis-svg-edge" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" ${e.directed ? 'marker-end="url(#visArrow)"' : ''} />
         ${e.weight !== undefined ? `<text x="${mx}" y="${my}" fill="#fbbf24" font-size="11" font-weight="700">${e.weight}</text>` : ''}
       `;
     }).join('');
 
     const svgNodes = nodes.map(n => {
       const isAct = n.id === step.activeNode;
+      const isMatch = matchedSet.has(n.id);
+      const isSwap = swappedSet.has(n.id);
+      const isCmp = comparingSet.has(n.id);
       const isVis = visitedSet.has(n.id);
+      let cls = '';
+      if (isSwap) cls = 'swapped';
+      else if (isCmp) cls = 'comparing';
+      else if (isAct || isMatch) cls = 'active';
+      else if (isVis) cls = 'visited';
       return `
-        <g class="vis-svg-node ${isAct ? 'active' : (isVis ? 'visited' : '')}">
+        <g class="vis-svg-node ${cls}">
           <circle cx="${n.x}" cy="${n.y}" r="20" />
           <text x="${n.x}" y="${n.y}">${this.esc(n.label)}</text>
         </g>
@@ -544,6 +605,11 @@ class AlgorithmVisualizer {
 
     canvas.innerHTML = `
       <svg class="vis-svg-stage" viewBox="0 0 580 245" role="img" aria-label="Tree or Graph visualization">
+        <defs>
+          <marker id="visArrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+            <path d="M0,1 L8,4 L0,7 Z" fill="#94a3b8" />
+          </marker>
+        </defs>
         ${svgEdges}
         ${svgNodes}
       </svg>
@@ -581,6 +647,7 @@ class AlgorithmVisualizer {
   renderGrid(canvas, step) {
     const grid = step.gridState || [];
     const act = step.gridActive;
+    const hl = new Set((step.gridHighlight || []).map(([r, c]) => `${r}:${c}`));
     canvas.innerHTML = `
       <table class="vis-dp-table">
         <tbody>
@@ -588,8 +655,16 @@ class AlgorithmVisualizer {
             <tr>
               ${row.map((cell, c) => {
                 const isAct = act && act[0] === r && act[1] === c;
+                const isHl = hl.has(`${r}:${c}`);
                 const isQueen = cell === 'Q';
-                return `<td class="vis-dp-cell ${isAct ? 'active' : ''}" style="width:44px;height:44px;font-size:1.1rem;${isQueen ? 'color:#fbbf24;background:rgba(251,191,36,0.16);' : ''}">${isQueen ? '♛' : this.esc(String(cell))}</td>`;
+                const isLand = cell === '1' || cell === 1;
+                const isVisitedLand = cell === 'V';
+                const style = isQueen
+                  ? 'color:#fbbf24;background:rgba(251,191,36,0.16);'
+                  : (isVisitedLand || isHl
+                    ? 'color:#34d399;background:rgba(16,185,129,0.22);border-color:#10b981;'
+                    : (isLand ? 'color:#93c5fd;background:rgba(59,130,246,0.18);' : 'color:#475569;'));
+                return `<td class="vis-dp-cell ${isAct ? 'active' : ''}" style="width:44px;height:44px;font-size:1.1rem;${isAct ? '' : style}">${isQueen ? '♛' : this.esc(String(cell))}</td>`;
               }).join('')}
             </tr>
           `).join('')}
@@ -601,7 +676,9 @@ class AlgorithmVisualizer {
   renderHeap(canvas, step) {
     const heap = step.heapArray || [];
     const { nodes, edges } = this.buildSimpleHeapPositions(heap);
-    const fakeStep = Object.assign({}, step, { nodes, edges, visitedNodes: [] });
+    const activeNode = step.activeNode !== null ? step.activeNode
+      : (step.activeIndices && step.activeIndices.length ? step.activeIndices[0] : null);
+    const fakeStep = Object.assign({}, step, { nodes, edges, visitedNodes: [], activeNode });
     this.renderSvgGraphOrTree(canvas, fakeStep);
     const arrHtml = this.buildMiniArrayHtml(heap, step);
     canvas.insertAdjacentHTML('beforeend', `<div style="margin-top:0.5rem;"><div class="vis-info-label" style="text-align:center;">Backing Heap Array</div>${arrHtml}</div>`);

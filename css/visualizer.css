@@ -119,6 +119,13 @@
   font-size: 0.8rem;
   line-height: 1.45;
   color: #cbd5e1;
+  overflow-wrap: anywhere;
+}
+
+.vis-info-box code {
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
 }
 
 .vis-info-label {
@@ -345,6 +352,18 @@
   fill: rgba(139, 92, 246, 0.35);
   stroke: #a855f7;
   filter: drop-shadow(0 0 8px rgba(168, 85, 247, 0.7));
+}
+
+.vis-svg-node.comparing circle {
+  fill: rgba(245, 158, 11, 0.28);
+  stroke: #f59e0b;
+  filter: drop-shadow(0 0 7px rgba(245, 158, 11, 0.6));
+}
+
+.vis-svg-node.swapped circle {
+  fill: rgba(236, 72, 153, 0.32);
+  stroke: #ec4899;
+  filter: drop-shadow(0 0 8px rgba(236, 72, 153, 0.7));
 }
 
 .vis-svg-node text {
