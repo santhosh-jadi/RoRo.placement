@@ -219,6 +219,7 @@
             email: emailEl.value.trim(),
             password: pwEl.value
           });
+          showAlert('Account created successfully! Redirecting to your dashboard...', 'success');
           window.location.href = 'dashboard.html?welcome=1';
         } catch (err) {
           showAlert(err.message || 'Could not create account.', 'error');

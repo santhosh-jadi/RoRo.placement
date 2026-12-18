@@ -36,8 +36,10 @@ const server = http.createServer((req, res) => {
       proxyRes.pipe(res);
     });
     proxyReq.on('error', () => {
-      res.writeHead(502, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ message: `Backend server unavailable at http://${BACKEND_HOST}:${BACKEND_PORT}` }));
+      if (!res.headersSent) {
+        res.writeHead(502, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ message: `Backend server unavailable at http://${BACKEND_HOST}:${BACKEND_PORT}` }));
+      }
     });
     req.pipe(proxyReq);
     return;

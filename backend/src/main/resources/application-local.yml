@@ -27,3 +27,10 @@ app:
     allow-local-dev-fallback: true
     timeout-seconds: 5
     rate-limit-per-minute: 30
+
+management:
+  health:
+    redis:
+      enabled: false
+    mail:
+      enabled: false
