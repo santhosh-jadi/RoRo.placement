@@ -1,0 +1,17 @@
+.git/
+.gitignore
+.env
+.env.*
+!.env.example
+node_modules/
+backend/target/
+backend/data/
+backend/uploads/
+deploy/
+*.log
+DSA_Problem_Practice_Sheet.pdf
+scratch/
+render.yaml
+netlify.toml
+vercel.json
+.vercelignore
