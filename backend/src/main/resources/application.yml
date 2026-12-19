@@ -27,7 +27,9 @@ spring:
       host: ${REDIS_HOST:localhost}
       port: ${REDIS_PORT:6379}
       password: ${REDIS_PASSWORD:}
-      timeout: 2000ms
+      timeout: 3000ms
+      ssl:
+        enabled: ${REDIS_SSL_ENABLED:false}
   mail:
     host: ${MAIL_HOST:localhost}
     port: ${MAIL_PORT:1025}

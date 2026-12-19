@@ -20,44 +20,44 @@ A production-ready, full-stack **DSA Learning, Coding Assessment & Placement Pre
 
 ---
 
-## 🔐 Demo Accounts (Seeded Automatically in Dev)
+## 🔐 Local Development vs Production Accounts
 
-| Role | Email | Password | Portal |
-| :--- | :--- | :--- | :--- |
-| **Student** | `student@roro.dev` | `Student@123` | `dashboard.html` & `index.html` |
-| **Mentor** | `mentor@roro.dev` | `Mentor@123` | `mentor.html` |
-| **Admin** | `admin@roro.dev` | `Admin@123` | `admin.html` |
+- In **production (`docker-compose.yml`)**, `APP_SEED_DEFAULT_USERS` and `APP_EXPOSE_DEV_TOKENS` default to **`false`**, so no demo credentials are seeded and tokens are never returned in API responses.
+- In **local dev profile (`--spring.profiles.active=local`)**, sample accounts can be toggled via `APP_SEED_DEFAULT_USERS`, and users can register their own Student accounts at `/signup.html`.
 
 ---
 
 ## ⚡ Running the Full-Stack Platform
 
-### Option 1: Docker Compose (Recommended for Deployment)
+### Option 1: Zero-Card Free Cloud Deployment (Netlify + Render + Supabase + Upstash)
+See [deploy/FREE_STACK_DEPLOYMENT.md](deploy/FREE_STACK_DEPLOYMENT.md) — uses [netlify.toml](netlify.toml), [render.yaml](render.yaml), Supabase IPv4 Session Pooler PostgreSQL, and Upstash TLS Redis (`REDIS_SSL_ENABLED=true`) for **$0 with no credit card**.
+
+### Option 2: Docker Compose + Caddy HTTPS (OCI Always Free / VPS)
 ```bash
 cp .env.example .env
+# Edit .env and set strong POSTGRES_PASSWORD and JWT_SECRET (plus CADDY_SITE_ADDRESS / APP_FRONTEND_URL)
 docker compose up -d --build
 ```
-Then open `http://localhost:8080` (includes PostgreSQL, Redis, Spring Boot backend, and Frontend).  
-To also launch self-hosted Judge0 CE alongside:
-```bash
-docker compose --profile judge0 up -d --build
-```
+Serves frontend + API under one domain via Caddy reverse proxy (`:80` / `:443`) backed by internal-only PostgreSQL 16 (`roro_pg_data`) and Redis 7 (`roro_redis_data`).
 
-### Option 2: Local Backend (Java 21 + Maven) + PostgreSQL/Redis
+For **Oracle Cloud Infrastructure (OCI) Always Free Ubuntu ARM64 (`VM.Standard.A1.Flex`)**, see [deploy/OCI_DEPLOYMENT.md](deploy/OCI_DEPLOYMENT.md) and run [deploy/oci-deploy.sh](deploy/oci-deploy.sh).
+
+### Option 3: Local Backend (Java 21 + Maven, H2 Dev Profile)
 ```bash
 cd backend
-mvn spring-boot:run
+java -jar target/roro-placement-backend-1.0.0.jar --spring.profiles.active=local
 ```
-Or run automated backend integration tests (self-contained with H2 PostgreSQL-mode):
+Then open `http://localhost:8080`. Or run automated backend integration tests:
 ```bash
 cd backend
 mvn test
 ```
 
-### Option 3: Static Frontend Smoke Server
+### Option 4: Static Frontend + API Proxy Server
 ```bash
 npm start
 node scratch/verify-140-questions.js
+node scratch/verify-visualizer.js
 ```
 
 ---
